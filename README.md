@@ -1,5 +1,7 @@
 # Liwa Live
 
+[Open the live festival guide](https://liwa-live.onrender.com/)
+
 Team CyberSound’s Tatweer Hackathon Check-in 2 prototype for Track 2 — Community. Explore a sample Liwa International Festival map, choose a demonstration and plan an in-person visit to its seller.
 
 ## Try the guide
@@ -20,3 +22,5 @@ The three sellers, festival layout and times are illustrative. Booths are manual
 ## Team CyberSound
 
 Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muhammad Faraj Ameer, and Faheem Abdul Azees.
+
+Render publishes the site directory from the liwa-live-static branch of the already-connected private qurm-watch repository. Mirror future site changes to that branch to update the deployment.
