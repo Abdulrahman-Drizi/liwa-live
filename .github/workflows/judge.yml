@@ -1,0 +1,26 @@
+name: Judge journey
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      production:
+        description: Test the public Render app
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  two-phones:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_rooms.py
+      - run: npm install --prefix /tmp/liwa-test playwright@1.56.1
+      - run: |
+          python3 tests/serve.py >/tmp/liwa-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8292/health && break || sleep 1; done
+          NODE_PATH=/tmp/liwa-test/node_modules node tests/browser.cjs
+      - if: inputs.production
+        run: NODE_PATH=/tmp/liwa-test/node_modules DEMO_URL=https://liwa-live.onrender.com node tests/browser.cjs
