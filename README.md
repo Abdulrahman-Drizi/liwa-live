@@ -1,54 +1,132 @@
-# Liwa Live
+# 🏜️ Liwa Live — Beyond the Festival
 
-[Open the festival map](https://liwa-live.onrender.com/) · [Enter the weaving booth](https://liwa-live.onrender.com/#tent-1) · [Demo screenshots](docs/demo.md)
+**The festival may end. The opportunity shouldn't.**
 
-Team CyberSound built this guide for Tatweer Hackathon Track 2 — Community. At Liwa a visitor can discover a weaving demonstration, meet its seller, and keep a way to enquire after leaving. The village, sellers, prices and programme are illustrative.
+An interactive 3D festival experience that transforms temporary visits into lasting opportunities for Al Dhafra's local businesses, artisans and communities.
 
-## Two phones, two minutes
+**Tatweer Hackathon 2026 | Track 2 — Community | Team CyberSound**
 
-1. On the seller’s phone open **Sell → Create demo workspace**. Send the displayed visitor link to the second phone. Each workspace has its own programme, so use this link for both sides of the demonstration.
-2. Leave the visitor on **Map**. On the seller’s phone choose **Start demonstration**. Within a polling interval the weaving pin changes to **Live now**. The free API can take longer on its first request.
-3. On the visitor’s phone tap the weaving pin, then **Explore booth**. The canopy gives way to the loom, textiles and basket. Read or play the introduction. Tap **Inspect basket** and drag to see the handle bindings. Compare the product still and open **Why explore in 3D?**.
-4. **Save seller**, open **Discover → Saved sellers**, reopen the booth and choose **Enquire → Confirm demo enquiry**. **Mark visited** is a separate self-report. A seller can publish an HTTPS contact link in place of the fictional enquiry.
-5. On the seller’s phone, edit the profile, choose a booth source, then **Preview before publishing → Publish this preview**. Refresh the visitor’s booth. Try **Delay demonstration** or **Finish** and check **Events**.
+[🚀 Experience Liwa Live](https://liwa-live.onrender.com/) · [Explore a 3D Booth](https://liwa-live.onrender.com/#tent-1) · [Demo Screenshots](https://github.com/Abdulrahman-Drizi/liwa-live/blob/main/docs/demo.md)
 
-## Run and test
+---
 
-Python 3.10+ runs the entire local demo with the standard library. Start in the repository root.
+## The Problem
 
-```sh
-python3 tests/serve.py
-# Open http://127.0.0.1:8292/
-python3 tests/test_rooms.py
-node models/render.mjs
-```
+Every year, Liwa attracts hundreds of thousands of visitors. Yet for local artisans and small businesses, the festival represents a limited window of economic opportunity.
 
-The last command regenerates vector views from the models. The published static modules need no transpiler. Locally the server uses SQLite. Set LIWA_DB to select its file and LIWA_PORT to change the port. On Render, gunicorn serves the API with PostgreSQL via DATABASE_URL. The static site publishes the site directory. render.yaml describes the existing site and two free resources. In Render, sync the blueprint from Track 2 main and check both deployments. The previous site deployment was dep-dcdetb142hec73bs10a0 at 603a9e5d7f4dccd8fee8ad8747fff595c8e6cc60 on liwa-live-static. It can be selected in the static site’s deployment history.
+Visitors miss cultural demonstrations, overlook local businesses and often lose contact with sellers once they return home.
 
-## Models, sources and limitations
+**Why should the economic and cultural value of Liwa disappear when the festival ends?**
 
-The map and weaving booth use textured WebGL models. The procedural catalogue basket lives in site/interior.mjs. The featured still is a render of the same basket. The booth changes viewpoint immediately on entry. Use List or Discover to navigate without map graphics. Imported self-contained GLB 2.0 files use Google’s model-viewer, fetched on demand. They require WebGL and network access. Product photos are capped at 1 MB and imported models at 3 MB. The judge workspace edits one weaving booth. Browser storage carries the earlier three tent IDs, saves, visit confirmations and revised times forward. Save, visit and enquiry choices are device-local. Clearing site data removes the owner’s editing capability. Published profiles and live events persist in the shared database. Render free PostgreSQL has a limited lifetime. Export the data before the expiry shown in its dashboard.
+## Our Solution
 
-| Setting source | Edition used | Inspiration |
-|---|---|---|
-| [Liwa International Festival, Liwa Village](https://liwainternationalfestival.ae/en/event/liwa-village) | 2025–26 | Village entertainment and markets |
-| [Liwa Village](https://www.liwavillage.ae/en/village/) | 2026–27 | Market, stage and amusement attractions |
-| [Experience Abu Dhabi](https://visitabudhabi.ae/en/events/platinum-events/liwa-international-festival) | 2026–27 | Festival setting near Tal Moreeb |
+Liwa Live brings the festival into an interactive digital world where visitors can explore, discover and connect with local businesses before, during and after their physical visit.
 
-The research panel summarizes lab studies by [Jiang and Benbasat (2004)](https://doi.org/10.1080/07421222.2004.11045817), [Schlosser (2003)](https://doi.org/10.1086/376807) and [Verhagen, Vonkeman and van Dolen (2016)](https://doi.org/10.1089/cyber.2015.0520). For our pilot, randomly assign the same woven item in still or interactive form, ask how the handle attaches, then record accuracy, confidence, saves and enquiries separately. With a participating seller, compare self-reported visits to actual arrivals. No field results or sales measurements are available.
+Rather than simply listing businesses on a map, we bring their spaces, products and stories to life through immersive 3D experiences.
 
-## Optional photo reconstruction
+## ✨ Key Innovations
 
-Meshy accepts different views of one object. The studio offers product reconstruction alongside a prepared booth and booth GLB import. It does not reconstruct tent interiors. Unpublished source photos stay in the seller’s browser until consent and operator approval. The server submits private data URIs. Meshy documents a typical 75 seconds for a multi-image 7.5 model with 2K textures. Check the current credit quote and licence for the account before authorizing a job. Use images you have rights to. [API contract](https://docs.meshy.ai/en/api/v2/multi-image-to-3d) · [Processing times](https://docs.meshy.ai/en/api/task-lifecycle) · [API pricing](https://docs.meshy.ai/en/api/pricing) · [Licensing and plans](https://docs.meshy.ai/en/webapp/pricing)
+| Feature | Experience |
+|---|---|
+| Interactive 3D Festival Map | Explore festival grounds, attractions and local businesses virtually. |
+| Immersive Virtual Booths | Step inside traditional tents, discover artisans and interact with their products. |
+| Live Events | Discover ongoing demonstrations and receive updated event information directly from sellers. |
+| AI-Powered 3D Reconstruction | Enable sellers to transform ordinary product photographs into interactive 3D models through an optional AI integration. |
+| Digital Seller Studio | Give local businesses control over their digital presence, products and demonstrations. |
+| Beyond the Festival | Save businesses and reconnect with sellers after returning home. |
 
-To activate one verification job, set **MESHY_API_KEY** and a separate operator-chosen **RECONSTRUCTION_APPROVAL** under **Render → liwa-live-community-api → Environment**, then save and redeploy. Never enter the provider key in the web app. In a new seller workspace choose **Reconstruct from phone photos**, select 2–4 consistent views of one product (front first, under 4 MB combined), confirm consent and enter the operator approval code. Submit once and check status. Inspect the returned GLB before publishing. A database reservation prevents duplicate submissions for the same room. If the network fails after submission, check the provider task history before authorizing any new room. An oversized model needs external simplification. Paid generation awaits credentials and explicit spending approval.
+## What Makes Liwa Live Different?
+
+Traditional festival applications focus on navigation and event schedules. Online marketplaces focus on transactions.
+
+**Liwa Live connects physical tourism, cultural discovery and long-term economic opportunity in one experience.**
+
+- **Before the festival:** Discover businesses, explore booths and plan meaningful visits.
+- **During the festival:** Find live demonstrations, meet artisans and experience local culture.
+- **After the festival:** Revisit virtual booths, reconnect with sellers and continue discovering local products.
+
+The physical festival becomes the beginning of a lasting relationship rather than a one-time interaction.
+
+## 🚀 Working Prototype
+
+Liwa Live is a deployed, interactive web prototype, not just a concept or design mockup.
+
+The current MVP includes:
+
+- Interactive, textured 3D festival environments.
+- Explorable weaving booth and interactive product models.
+- Live event synchronization between seller and visitor devices.
+- Seller profile editing and publishing.
+- Saved sellers and demonstration enquiry workflows.
+- Product reconstruction integration and custom 3D model imports.
+- Mobile-friendly browser access.
+
+### Experience It in Two Minutes
+
+1. Open the [live festival map](https://liwa-live.onrender.com/).
+2. Explore the weaving booth and interact with its 3D products.
+3. Save the seller and discover how visitors can reconnect after leaving.
+4. Open the seller studio to create a workspace, publish updates and synchronize live demonstrations across devices.
+
+The core demonstration requires no paid AI service.
+
+## Community Impact
+
+| Beneficiary | Expected Impact |
+|---|---|
+| Local businesses | Extended visibility and customer relationships beyond festival season. |
+| Traditional artisans | Greater exposure for Emirati craftsmanship and cultural heritage. |
+| Visitors | Better discovery and more meaningful festival experiences. |
+| Local youth | Potential opportunities in digital content creation, 3D modelling and cultural storytelling. |
+| Al Dhafra | Longer-lasting economic and cultural value from tourism. |
+
+## Evidence and Validation
+
+Our prototype demonstrates the complete journey from digital discovery to seller engagement.
+
+Our approach is informed by research into interactive product visualization and virtual shopping experiences, including studies by [Jiang and Benbasat](https://doi.org/10.1080/07421222.2004.11045817) and [Verhagen et al.](https://doi.org/10.1089/cyber.2015.0520).
+
+Our proposed field pilot will measure:
+
+- Product understanding through interactive 3D versus static photographs.
+- Visitor engagement and confidence.
+- Saved businesses and seller enquiries.
+- Conversion from digital discovery to physical visits.
+- Continued engagement after the festival.
+
+The current prototype uses illustrative festival data. Real-world impact and sales outcomes will be evaluated through future field testing.
+
+## Sustainability and Scalability
+
+Liwa Live is designed to grow beyond a single festival.
+
+Its browser-based experience removes the need for dedicated hardware or application downloads. Sellers can manage their own digital presence, while reusable 3D environments reduce the cost of expanding to new locations.
+
+Potential expansion includes permanent markets, heritage villages, family businesses, farms and other tourism destinations across Al Dhafra.
+
+Future sustainability opportunities include partnerships with festival organizers, tourism authorities and local business support programs.
+
+## Technology
+
+- **Immersive experiences:** WebGL and GLB 3D models.
+- **AI integration:** Meshy photo-to-3D reconstruction.
+- **Backend:** Python and PostgreSQL.
+- **Deployment:** Render.
+- **Accessibility:** Browser-based experience with alternative list navigation.
+
+The core experience is functional without AI credentials. Paid AI reconstruction remains subject to provider configuration and approval.
 
 ## Team CyberSound
 
-Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muhammad Faraj Ameer and Faheem Abdul Azees.
+**Tatweer Hackathon 2026 — Track 2: Community**
 
-### Current festival artwork
+- Abdulrahman Ahmad Drizi — Team Leader
+- Clark Kevin Montemayor
+- Muhammad Faraj Ameer
+- Faheem Abdul Azees
 
-The atlas and weaving interior use a curated, textured subset of Team CyberSound’s supplied festival GLB. Select a labeled booth on the map or browse the illustrated Events and Discover cards. References in the header collects festival sources, supporting papers and artwork credits. The basket close-up remains the sample catalogue product.
+---
 
-The browser downloads approximately 1.5 MB of compressed overview geometry. Opening the weaving booth loads its separate interior. Source textures were resized for mobile. Models and card images can be regenerated with Node, sharp and the supplied GLB using `node models/prepare.mjs path/to/festival.glb`. The shipped .bin parts are consecutive 96,000-byte slices of each compressed GLB.
+**Discover before. Experience during. Connect forever.**
+
+*Liwa Live — From visitors to lasting opportunity.*
