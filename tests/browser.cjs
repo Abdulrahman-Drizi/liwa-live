@@ -17,7 +17,7 @@ const base = process.env.DEMO_URL || 'http://127.0.0.1:8292';
     await visitor.goto(link);
     await visitor.getByText('Upcoming · Weaving',{exact:true}).waitFor();
     await host.locator('#start').click();
-    const pin=visitor.getByText('Live now · Weaving',{exact:true});
+    const pin=visitor.locator('button.pin').filter({hasText:'Live now · Weaving'});
     await pin.waitFor({timeout:30000});
     await pin.tap();
     await visitor.locator('#plus').tap();

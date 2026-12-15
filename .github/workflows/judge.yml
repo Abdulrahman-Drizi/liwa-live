@@ -13,7 +13,7 @@ permissions:
 jobs:
   two-phones:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
       - run: python3 tests/test_rooms.py
@@ -22,5 +22,12 @@ jobs:
           python3 tests/serve.py >/tmp/liwa-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8292/health && break || sleep 1; done
           NODE_PATH=/tmp/liwa-test/node_modules node tests/browser.cjs
-      - if: inputs.production
-        run: NODE_PATH=/tmp/liwa-test/node_modules DEMO_URL=https://liwa-live.onrender.com node tests/browser.cjs
+      - name: Verify deployed release in independent browser contexts
+        if: inputs.production || contains(github.event.head_commit.message, '[verify live]')
+        run: |
+          for i in {1..48}; do
+            curl -fsS --max-time 8 https://liwa-live.onrender.com/festival.mjs -o /tmp/live-module && cmp -s site/festival.mjs /tmp/live-module && break
+            sleep 5
+          done
+          cmp site/festival.mjs /tmp/live-module
+          NODE_PATH=/tmp/liwa-test/node_modules DEMO_URL=https://liwa-live.onrender.com node tests/browser.cjs

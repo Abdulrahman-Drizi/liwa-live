@@ -27,7 +27,7 @@ The last command regenerates vector views from the models. The published static 
 
 ## Models, sources and limitations
 
-The original procedural models live in site/overview.mjs and site/interior.mjs. The renderer projects the actual polygon meshes onto Canvas and loads the interior module on entry. The featured still is a render of the same basket. The booth changes viewpoint immediately on entry. Use List or Discover to navigate without map graphics. Imported self-contained GLB 2.0 files use Google’s model-viewer, fetched on demand. They require WebGL and network access. Product photos are capped at 1 MB and imported models at 3 MB. The judge workspace edits one weaving booth. Browser storage carries the earlier three tent IDs, saves, visit confirmations and revised times forward. Save, visit and enquiry choices are device-local. Clearing site data removes the owner’s editing capability. Published profiles and live events persist in the shared database. Render free PostgreSQL has a limited lifetime. Export the data before the expiry shown in its dashboard.
+The map and weaving booth use textured WebGL models. The procedural catalogue basket lives in site/interior.mjs. The featured still is a render of the same basket. The booth changes viewpoint immediately on entry. Use List or Discover to navigate without map graphics. Imported self-contained GLB 2.0 files use Google’s model-viewer, fetched on demand. They require WebGL and network access. Product photos are capped at 1 MB and imported models at 3 MB. The judge workspace edits one weaving booth. Browser storage carries the earlier three tent IDs, saves, visit confirmations and revised times forward. Save, visit and enquiry choices are device-local. Clearing site data removes the owner’s editing capability. Published profiles and live events persist in the shared database. Render free PostgreSQL has a limited lifetime. Export the data before the expiry shown in its dashboard.
 
 | Setting source | Edition used | Inspiration |
 |---|---|---|
@@ -46,3 +46,9 @@ To activate one verification job, set **MESHY_API_KEY** and a separate operator-
 ## Team CyberSound
 
 Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muhammad Faraj Ameer and Faheem Abdul Azees.
+
+### Current festival artwork
+
+The atlas and weaving interior use a curated, textured subset of Team CyberSound’s supplied festival GLB. Select a labeled booth on the map or browse the illustrated Events and Discover cards. References in the header collects festival sources, supporting papers and artwork credits. The basket close-up remains the sample catalogue product.
+
+The browser downloads approximately 1.5 MB of compressed overview geometry. Opening the weaving booth loads its separate interior. Source textures were resized for mobile. Models and card images can be regenerated with Node, sharp and the supplied GLB using `node models/prepare.mjs path/to/festival.glb`. The shipped .bin parts are consecutive 96,000-byte slices of each compressed GLB.
