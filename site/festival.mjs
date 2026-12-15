@@ -2,9 +2,9 @@
 const assets=new Map();
 async function loadModel(key){
  if(!assets.has(key))assets.set(key,(async()=>{
-  const count=key==='atlas'?17:9;
+  const full=key==='full-map',count=full?(await (await fetch('assets/full-map/manifest.json')).json()).length:key==='atlas'?17:9;
   const chunks=await Promise.all(Array.from({length:count},async(_,i)=>{
-   const res=await fetch('assets/'+key+'-'+String(i).padStart(2,'0')+'.bin');
+   const res=await fetch('assets/'+(full?'full-map/part':key)+'-'+String(i).padStart(2,'0')+'.bin');
    if(!res.ok)throw Error('Model unavailable');return res.arrayBuffer()
   }));
   const bytes=await new Response(new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -19,9 +19,9 @@ const frag=`precision mediump float;uniform vec3 color;uniform sampler2D image;u
 const anchors=[[0,5,0],[-30,3.2,-9],[30,4,-9],[0,7,-32],[-42,17,-34],[24,22,-116]];
 export function festival(canvas,key,pins=[],failed=()=>{}){
  const venues={souk:[559,621,[-30,1.55,-9],10],coffee:[910,1014,[30,2,-9],10],stage:[1385,1431,[0,3,-32],26],wheel:[1431,1513,[-42,8,-34],25]},venue=venues[key];
- const map=key==='atlas',startAngle=map?.26:-.35,tilt=map?.73:.41,center=map?[-5,2,-20]:venue?venue[2]:[0,1.45,0];
+ const map=key==='atlas',startAngle=map?.16:-.35,tilt=map?.72:.41,center=map?[0,2,-8]:venue?venue[2]:[0,1.45,0];
  let angle=startAngle,dx=0,dy=0,zoom=1,closed=false,raf=0,gl,clean=[],last=0,ready=false;
- const pointers=new Map(),scale=()=>zoom*(map?Math.min(canvas.clientWidth/84,canvas.clientHeight/75):Math.min(canvas.clientWidth/(venue?venue[3]*1.45:12),canvas.clientHeight/(venue?venue[3]:7.6)));
+ const pointers=new Map(),scale=()=>zoom*(map?Math.min(canvas.clientWidth/126,canvas.clientHeight/103):Math.min(canvas.clientWidth/(venue?venue[3]*1.45:12),canvas.clientHeight/(venue?venue[3]:7.6)));
  function position(){const w=canvas.clientWidth,h=canvas.clientHeight,s=scale(),a=Math.cos(angle),b=Math.sin(angle),c=Math.cos(tilt),d=Math.sin(tilt);
  pins.forEach((pin,i)=>{const xyz=map?anchors[i]:[1.45,2.6,1.35],x=xyz[0]-center[0],y=xyz[1]-center[1],z=xyz[2]-center[2];const px=w/2+dx+(a*x-b*z)*s,margin=pin.offsetWidth/2+3;pin.style.left=((px>=0&&px<=w)?Math.max(margin,Math.min(w-margin,px)):px)+'px';pin.style.top=(h*.5+dy+((b*x+a*z)*d-y*c)*s)+'px'})}
  let draw=()=>{};function repaint(){if(closed)return;position();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
@@ -33,7 +33,8 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
  canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);canvas.onwheel=e=>{e.preventDefault();magnify(e.deltaY<0?1.12:.89)};
  (async()=>{
  gl=canvas.getContext('webgl',{alpha:true,antialias:true});if(!gl)throw Error('WebGL unavailable');gl.getExtension('OES_element_index_uint');
- const {model:j,bytes,start}=await loadModel(venue?'atlas':key);if(closed)return;
+ const {model:j,bytes,start}=await loadModel(map?'full-map':venue?'atlas':key);if(closed)return;
+ if(map){const {renderMap}=await import('./map-draw.mjs');if(closed)return;const renderer=await renderMap(gl,j,bytes,start);if(closed){renderer.destroy();return}clean.push(renderer.destroy);draw=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||closed)return;const ratio=Math.min(devicePixelRatio,1.5);if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}renderer.draw(center,[Math.cos(angle),Math.sin(angle),Math.cos(tilt),Math.sin(tilt)],[2*scale()/w,2*scale()/h,2*dx/w,-2*dy/h]);canvas.parentElement.classList.add('model-ready')};repaint();return}
  const program=gl.createProgram();
  for(const [type,src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error('Shader unavailable');gl.attachShader(program,sh);gl.deleteShader(sh)}
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Shaders unavailable');gl.useProgram(program);clean.push(()=>gl.deleteProgram(program));
