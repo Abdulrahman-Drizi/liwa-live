@@ -6,7 +6,7 @@ api='https://liwa-live-community-api.onrender.com'
 def call(path,data=None,token=None):
     headers={'Content-Type':'application/json'}
     if token:headers['Authorization']='Bearer '+token
-    req=Request(api+path,data=json.dumps(data).encode() if data else None,headers=headers)
+    req=Request(api+path,data=json.dumps(data).encode() if data is not None else None,headers=headers)
     try:
         with urlopen(req,timeout=120) as r:return json.load(r)
     except HTTPError as e:
