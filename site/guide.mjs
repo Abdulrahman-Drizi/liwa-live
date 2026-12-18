@@ -41,10 +41,13 @@ const artwork=['loom','souk','coffee','stage','wheel'];
 const symbols=['loom','dates','coffee','music','wheel'];
 const imageOf=i=>esc((i===0&&seller(i).photo)||'assets/'+artwork[i]+'.jpg');
 const uiButton=(id,name,label)=>'<button id="'+id+'" aria-label="'+label+'" title="'+label+'">'+icon(name)+'</button>';
-let refreshMap;
+let refreshMap,welcomed=false;
+const welcome=$('welcome');
+welcome.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 function map(){
   $('main').innerHTML=`
   <section class="world">
+    <button id="help" aria-label="How Liwa Live works" title="How Liwa Live works">?</button>
     <canvas id="canvas" tabindex="0" aria-label="Interactive Liwa festival model"></canvas>
     <div class="loading"><div class="sunrise"></div><strong>Liwa International Festival</strong><span>Opening the village…</span></div>
     <div class="pins">${base.map((_,i)=>`
@@ -62,9 +65,9 @@ function map(){
       <button id="motion" aria-label="Pause animation" aria-pressed="false">${icon('pause')}${icon('play')}</button>
     </div>
     <div class="walk-ui"><div id="stick" role="group" aria-label="Drag to walk"><span></span></div>
-    <p><span>WASD or joystick to move</span><b>Drag the joystick to move</b> · Drag the view to look around</p></div>
-    <aside class="sheet">
-      <div class="sheet-text"><small></small><h2></h2><p></p></div>
+    <p><span>WASD or joystick to move</span><b>Joystick to move</b> · Drag to look · Tap a booth</p></div>
+    <aside class="sheet" id="place" aria-label="Selected venue" hidden>
+      <div class="sheet-text"><small></small><h2></h2><p></p><div class="story"></div></div>
       <button class="primary" id="enter"></button>
       <button class="dismiss" aria-label="Close place card">${icon('close')}</button>
     </aside>
@@ -72,38 +75,56 @@ function map(){
   </section>`;
   const world=document.querySelector('.world'),panel=world.querySelector('.sheet');
   const pins=[...world.querySelectorAll('.pin')];
+  $('help').onclick=()=>welcome.showModal();
+  if(!welcomed&&!new URLSearchParams(location.search).has('room')){
+    welcomed=true;
+    welcome.showModal();
+  }
   refreshMap=()=>{
     const choice=seller(sel);
     pins.slice(0,5).forEach((pin,i)=>{
-      pin.setAttribute('aria-pressed',String(sel===i&&!panel.hidden));
+      pin.setAttribute('aria-expanded',String(sel===i&&!panel.hidden));
+      pin.setAttribute('aria-controls','place');
       pin.classList.toggle('live',state(i)==='Live now');
       pin.querySelector('span').textContent=seller(i).name;
       pin.querySelector('small').textContent=i===4?'Ferris wheel':state(i)+' · '+seller(i).craft;
     });
+    panel.setAttribute('aria-label',choice.name);
     panel.querySelector('small').textContent=(sel<3?'Tent ':'Venue ')+String(sel+1).padStart(2,'0')+'  /  '+state(sel);
     panel.querySelector('h2').textContent=choice.name;
     panel.querySelector('p').textContent=(choice.event||choice.craft)+(choice.time?' · '+choice.time+' UAE':'');
+    panel.querySelector('.story').textContent=choice.intro;
     $('enter').innerHTML=(sel<3?'Explore booth':'Explore venue')+icon('arrow');
     
   };
+  function closePlace(){
+    panel.hidden=true;
+    refreshMap();
+    viewer?.focusPlace(null);
+  }
   function choose(i){
-    viewer?.finishTour();
+    if(!panel.hidden&&i===sel)return closePlace();
     sel=i;
     panel.hidden=false;
     refreshMap();
-    panel.hidden=false;
-    panel.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:200});
+    viewer.focusPlace(i);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      panel.animate([{opacity:0,translate:'0 -5px'},{opacity:1,translate:'0 0'}],{duration:180});
   }
   pins.slice(0,5).forEach((pin,i)=>pin.onclick=()=>choose(i));
-  world.querySelector('.dismiss').onclick=()=>{panel.hidden=true;refreshMap()};
+  world.querySelector('.dismiss').onclick=()=>{closePlace();pins[sel].focus({preventScroll:true})};
+  world.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();closePlace();pins[sel].focus({preventScroll:true})}
+    if(e.key==='Tab'&&!e.shiftKey&&!panel.hidden&&e.target===pins[sel]){e.preventDefault();$('enter').focus()}
+  });
   world.addEventListener('pointerdown',()=>world.classList.add('interacted'),{once:true});
   refreshMap();
-  viewer=festival($('canvas'),'atlas',pins,()=>notify('3D unavailable. Choose a venue from the list.'));
-  $('walk').addEventListener('click',()=>{panel.hidden=true;refreshMap()});
-  $('overview').addEventListener('click',()=>{panel.hidden=false;refreshMap()});
+  viewer=festival($('canvas'),'atlas',pins,()=>notify('3D unavailable. Choose a venue from the list.'),
+    i=>i==null?closePlace():choose(i));
+  for(const id of ['walk','overview'])$(id).addEventListener('click',closePlace);
   act('plus',()=>viewer.zoom(1.25));
   act('minus',()=>viewer.zoom(.8));
-  act('reset',()=>viewer.reset());
+  act('reset',()=>{closePlace();viewer.reset()});
   act('list',()=>{filter='All';savedOnly=false;location.hash='discover'});
   act('enter',()=>location.hash='tent-'+(sel+1));
 }
@@ -327,7 +348,7 @@ async function sell(){
    }finally{button.disabled=false}
  })})
 }
-function render(){dispose();const p=path();document.body.dataset.page=p.startsWith('tent-')?'booth':p;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+(p.startsWith('tent-')?'map':p)));if(p==='events')events();else if(p==='discover'||p==='saved'){if(p==='saved')savedOnly=true;discover()}else if(p==='sell')sell();else if(/^tent-[1-5]$/.test(p))booth(Number(p.slice(-1))-1);else map()}
+function render(){if(path()!=='map'&&welcome.open)welcome.close();dispose();const p=path();document.body.dataset.page=p.startsWith('tent-')?'booth':p;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+(p.startsWith('tent-')?'map':p)));if(p==='events')events();else if(p==='discover'||p==='saved'){if(p==='saved')savedOnly=true;discover()}else if(p==='sell')sell();else if(/^tent-[1-5]$/.test(p))booth(Number(p.slice(-1))-1);else map()}
 window.addEventListener('hashchange',()=>{mode='';render();window.scrollTo(0,0)});render();sync().catch(()=>notify('Live updates unavailable. Showing the sample programme.'));setInterval(()=>sync().catch(()=>{}),3500)
 
 $('references').onclick=()=>$('sources').showModal();

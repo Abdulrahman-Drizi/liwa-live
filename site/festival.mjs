@@ -61,7 +61,7 @@ function blocked(x,z,objects){
 }
 const bounds={AlSaduWeavingBooth:[3.8,3.3],CoffeePerfumeStall:[3.25,2.95],CraftSouk:[5.45,2.9],PerformanceStage:[8.6,5.4],LiwaFerrisWheel:[7,3.6]};
 
-export function festival(canvas,key,pins=[],failed=()=>{}){
+export function festival(canvas,key,pins=[],failed=()=>{},select=()=>{}){
   const world=canvas.parentElement,map=key==='atlas', [root,focus,span]=views[key];
   const prefs=matchMedia('(prefers-reduced-motion: reduce)');
   const listeners=new AbortController();
@@ -79,10 +79,60 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
     world.classList.remove('tour');
     dirty=true;
   }
+  let selected=null,orbit=0,tapStart,restUntil=0;
+  function focusPlace(index){
+    finishTour();
+    if(selected===index)return;
+    selected=index;
+    dirty=true;
+    if(walking)return;
+    fromPose=lastPose;
+    changeAt=motion()&&lastPose?performance.now():0;
+    dx=dy=0;zoom=1;
+    restUntil=performance.now()+2200;
+  }
+  // Intersect the screen ray with the five venue bounds, nearest surface first.
+  function hitVenue(cx,cy){
+    if(!lastPose)return null;
+    const [ex,ey,ez,heading,tilt,fov]=lastPose;
+    const w=canvas.clientWidth,h=canvas.clientHeight,t=Math.tan(fov/2);
+    const u=(2*(cx-(walking?0:dx))-w)*t/h,v=(h-2*(cy-(walking?0:dy)))*t/h;
+    const a=Math.cos(heading),b=Math.sin(heading),c=Math.cos(tilt),d=Math.sin(tilt);
+    const ray=[a*u-b*(c+d*v),c*v-d,-b*u-a*(c+d*v)];
+    const eye=[ex,ey,ez];
+    let best=walking?31:Infinity,hit=null;
+    hitOrder.forEach(([rx,rz],i)=>{
+      const [ax,ay,az]=anchors[i];
+      const center=[ax,ay/2,az],radius=[rx,ay/2,rz];
+      let start=0,end=best;
+      for(let k=0;k<3;k++){
+        const offset=center[k]-eye[k];
+        if(Math.abs(ray[k])<.000001){if(Math.abs(offset)>radius[k])return;continue}
+        const near=(offset-radius[k])/ray[k],far=(offset+radius[k])/ray[k];
+        start=Math.max(start,Math.min(near,far));
+        end=Math.min(end,Math.max(near,far));
+      }
+      if(start<end){hit=i;best=start}
+    });
+    return hit;
+  }
+  const hitOrder=[bounds.AlSaduWeavingBooth,bounds.CraftSouk,bounds.CoffeePerfumeStall,bounds.PerformanceStage,bounds.LiwaFerrisWheel];
+  if(map){
+    on(canvas,'pointerup',e=>{
+      if(tapStart&&tapStart.id===e.pointerId&&Math.hypot(tapStart.x-e.clientX,tapStart.y-e.clientY)<7){
+        const r=canvas.getBoundingClientRect();
+        select(hitVenue(e.clientX-r.left,e.clientY-r.top));
+      }
+      tapStart=null;
+    });
+    on(canvas,'contextmenu',e=>e.preventDefault());
+    on(world,'pointerover',()=>{restUntil=performance.now()+1800});
+    on(world,'focusin',()=>{restUntil=performance.now()+2500});
+  }
   function mode(next){
     finishTour();
     if(next===walking)return;
-    walking=next;
+    selected=null;walking=next;
     if(walking){resetWalk();dx=dy=0;zoom=1}
     keys.clear();
     stickX=stickY=0;
@@ -96,7 +146,7 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
   }
   function reset(){
     finishTour();
-    resetWalk();
+    resetWalk();orbit=0;changeAt=0;
     dx=dy=0;zoom=1;angle=-.33;elevation=.32;
     dirty=true;
   }
@@ -110,7 +160,10 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
     return Math.hypot(a.x-b.x,a.y-b.y);
   }
   on(canvas,'pointerdown',e=>{
+    const wasTour=tour;
     finishTour();
+    restUntil=performance.now()+3000;
+    tapStart=pointers.size||wasTour||e.button!==0?null:{id:e.pointerId,x:e.clientX,y:e.clientY};
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pointers.size===2)lastPinch=spacing();
@@ -118,6 +171,7 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
   on(canvas,'pointermove',e=>{
     const prev=pointers.get(e.pointerId);
     if(!prev)return;
+    if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>7)tapStart=null;
     const mx=e.clientX-prev.x,my=e.clientY-prev.y;
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pointers.size===2&&!walking){
@@ -127,6 +181,8 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
     }else if(walking){
       yaw-=mx*.005;
       pitch=clamp(pitch+my*.005,-.85,1.05);
+    }else if(map&&(e.buttons===2||e.shiftKey)){
+      orbit-=mx*.006;
     }else if(map){
       dx=clamp(dx+mx,-canvas.clientWidth*zoom,canvas.clientWidth*zoom);
       dy=clamp(dy+my,-canvas.clientHeight*zoom,canvas.clientHeight*zoom);
@@ -143,6 +199,11 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
     magnify(Math.exp(clamp(-e.deltaY*.002,-.3,.3)));
   },{passive:false});
   if(map){
+    on(window,'keydown',e=>{
+      if(!walking&&!document.querySelector('dialog[open]')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();orbit+=e.key==='ArrowLeft'?-.09:.09;dirty=true;
+      }
+    });
     on($('walk'),'click',()=>mode(true));
     on($('overview'),'click',()=>mode(false));
     on($('skip'),'click',finishTour);
@@ -192,8 +253,11 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
 
   function labelPositions(matrix,w,h){
     const used=[];
+    const panel=$('place');
+    if(panel)panel.style.visibility='hidden';
     const sorted=pins.map((pin,i)=>({pin,i,point:project(matrix,map?anchors[i]:[1.45,1.74,1.35],w,h)}));
     if(walking)sorted.sort((a,b)=>a.point[2]-b.point[2]);
+    if(selected!==null)sorted.sort((a,b)=>Number(b.i===selected)-Number(a.i===selected));
     for(const {pin,i,point:[px,py,depth]} of sorted){
       const width=pin.offsetWidth/2+3,height=pin.offsetHeight+7;
       const left=clamp(px,width,w-width);
@@ -209,6 +273,19 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
             top=prev.top-height;
         }
         if(top<58||top>h-69)visible=false;
+      }
+      if(i===selected&&visible&&panel&&!panel.hidden){
+        const side=w<731?58:82;
+        const pw=panel.offsetWidth,ph=panel.offsetHeight;
+        // Lift the entire label stack so the selected canopy remains visible.
+        const safeTop=h<560?114:w<731?151:128;
+        top=Math.max(safeTop,top-ph-16);
+        const px=clamp(left-pw/2,8,w-pw-side);
+        const below=top+12,above=top-height-ph-8;
+        const py=below+ph<h-80||above<70?Math.min(below,h-ph-78):above;
+        panel.style.left=px+'px';
+        panel.style.top=py+'px';
+        panel.style.visibility='visible';
       }
       pin.style.visibility=visible?'visible':'hidden';
       if(!visible)continue;
@@ -237,7 +314,12 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
       dirty=true;
     }
     const aspect=w/h,small=aspect<.95;
-    const overview=[5,small?59:42,small?65:50,.075,small?.79:.67,small?1.56:.97];
+    // Orbit around the village centre. Freeze the drift while aiming at a pin.
+    if(map&&!walking&&!tour&&active&&selected===null&&!pointers.size&&now>restUntil&&
+      !world.querySelector('.pin:hover,.pin:focus-visible')&&!document.querySelector('dialog[open]'))
+      orbit+=.012*dt*Math.cos(time*.14);
+    const heading=.075+orbit,radius=small?65:50;
+    const overview=[radius*Math.sin(heading),small?59:42,radius*Math.cos(heading),heading,small?.79:.67,small?1.56:.97];
     let pose=overview;
     if(tour){
       if(!started)started=now;
@@ -253,7 +335,15 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
       const dist=span*Math.max(.97,.9/aspect)/zoom;
       pose=[dist*Math.sin(angle)*Math.cos(elevation),focus+dist*Math.sin(elevation),dist*Math.cos(angle)*Math.cos(elevation),angle,elevation,.92];
     }else{
-      pose=[...overview];pose[5]=2*Math.atan(Math.tan(pose[5]/2)/zoom);
+      if(selected!==null){
+        const [ax,ay,az]=anchors[selected];
+        const distance=(small?27:24)+(selected===4?16:0);
+        const rise=distance*.58;
+        const view=small?1.32:1;
+        const pitch=Math.atan2(rise,distance)+Math.atan(-.13*Math.tan(view/2));
+        pose=[ax+distance*Math.sin(heading),ay+rise,az+distance*Math.cos(heading),heading,pitch,view];
+      }else pose=[...overview];
+      pose[5]=2*Math.atan(Math.tan(pose[5]/2)/zoom);
     }
     if(changeAt&&fromPose){
       const progress=clamp((now-changeAt)/850,0,1);
@@ -270,7 +360,7 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
     }
     const tangent=Math.tan(pose[5]/2);
     renderer.draw(matrix,eye,[tangent,-Math.tan(pose[4]),aspect,-.53+Math.sin(pose[3])],time,active);
-    if(dirty||walking||changeAt||tour||map&&fromPose)labelPositions(matrix,w,h);
+    if(dirty||map)labelPositions(matrix,w,h);
     if(!changeAt)fromPose=null;
     dirty=false;
     world.classList.add('model-ready');
@@ -298,7 +388,7 @@ export function festival(canvas,key,pins=[],failed=()=>{}){
     failed();
   });
   return {
-    zoom:magnify,reset,finishTour,
+    zoom:magnify,reset,finishTour,focusPlace,
     turn(){angle+=.65;dirty=true},
     destroy(){
       closed=true;
