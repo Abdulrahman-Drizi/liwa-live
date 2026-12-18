@@ -37,6 +37,7 @@ const visitor=()=>{
 const endpoint=(name,body)=>request('/rooms/'+room+'/'+name,body);
 const send=(name,body={})=>endpoint(name,{...body,visitor:visitor()});
 const track=(kind,i=0)=>{if(i===0&&joined())send('track',{kind}).catch(()=>{})};
+let scanLanding=location.hash.startsWith("#check-");
 let fromMarket=false,nextRoute=null,market=false;
 const box=$('tools');
 function popup(title,html){
@@ -255,7 +256,7 @@ function map(){
 }
 async function booth(i){
   sel=i;
-  track('open',i);
+  if(!scanLanding)track('open',i);
   if(mode==='product')track('inspect',i);
   const s=seller(i),product=mode==='product',still=mode==='still',venue=i>2;
   const showProduct=i===0&&!s.glb;
@@ -567,6 +568,6 @@ function render(){if(path()==='map'||path()==='events')fromMarket=false;if(box.o
     booth(0);checkin(p.slice(6));
   }else map()}
 localize();
-window.addEventListener('hashchange',()=>{mode='';render();window.scrollTo(0,0)});render();sync().catch(()=>notify('Live updates unavailable. Showing the sample programme.'));setInterval(()=>sync().catch(()=>{}),3500)
+window.addEventListener('hashchange',()=>{scanLanding=location.hash.startsWith("#check-");mode='';render();window.scrollTo(0,0)});render();sync().catch(()=>notify('Live updates unavailable. Showing the sample programme.'));setInterval(()=>sync().catch(()=>{}),3500)
 
 $('references').onclick=()=>$('sources').showModal();

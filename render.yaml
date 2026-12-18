@@ -9,6 +9,7 @@ services:
   - type: web
     name: liwa-live-community-api
     runtime: python
+    branch: festival-walk
     region: frankfurt
     plan: free
     buildCommand: pip install -r requirements.txt
