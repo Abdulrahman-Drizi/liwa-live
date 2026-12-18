@@ -31,3 +31,8 @@ jobs:
           done
           cmp site/festival.mjs /tmp/live-module
           NODE_PATH=/tmp/liwa-test/node_modules DEMO_URL=https://liwa-live.onrender.com node tests/browser.cjs
+  provider-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/space_info.py
