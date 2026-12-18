@@ -3,7 +3,7 @@ services:
     name: liwa-live
     runtime: static
     repo: https://github.com/Abdulrahman-Drizi/liwa-live
-    branch: main
+    branch: festival-walk
     buildCommand: test -f site/index.html
     staticPublishPath: site
   - type: web
