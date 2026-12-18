@@ -64,9 +64,13 @@ The current MVP includes:
 ### Experience It in Two Minutes
 
 1. Open the [live festival map](https://liwa-live.onrender.com/).
-2. Explore the weaving booth and interact with its 3D products.
+2. Choose **Walk** and drag to look around. Move with the joystick or WASD. **Overview** returns to the aerial map. Select **Palm & Thread → Explore booth → Inspect basket**.
 3. Save the seller and discover how visitors can reconnect after leaving.
-4. Open the seller studio to create a workspace, publish updates and synchronize live demonstrations across devices.
+4. Choose **Sell → Create demo workspace**. Open the visitor link on a second phone. Choose **Start demonstration** on the first phone and watch the weaving pin go live on the second.
+
+The supplied festival model powers both map modes. The opening flight can be skipped. Use the pause button to stop ambient animation. On devices without WebGL 2, choose **Browse venues** for the directory.
+
+Render serves the site and API from `festival-walk`. Run `python3 tests/serve.py` for a local demo at http://127.0.0.1:8292. Run `python3 tests/test_rooms.py` for the room tests.
 
 The core demonstration requires no paid AI service.
 
