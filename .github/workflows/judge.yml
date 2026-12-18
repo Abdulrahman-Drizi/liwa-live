@@ -16,7 +16,8 @@ jobs:
     timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/test_rooms.py && python3 tests/test_shapes.py
+      - run: pip install qrcode==8.2
+      - run: python3 tests/test_rooms.py && python3 tests/test_shapes.py && python3 tests/test_community.py
       - run: npm install --prefix /tmp/liwa-test playwright@1.56.1
       - run: |
           python3 tests/serve.py >/tmp/liwa-server.log 2>&1 &

@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 PG = os.getenv("DATABASE_URL")
 LIMIT = 5_800_000
 ORIGIN = "https://liwa-live.onrender.com"
-import threading, reconstruction
+import threading, reconstruction, community
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
@@ -25,6 +25,7 @@ def database():
         sql("CREATE TABLE IF NOT EXISTS jobs(room TEXT PRIMARY KEY, signature TEXT, remote TEXT)")
         sql("CREATE TABLE IF NOT EXISTS shapes(room TEXT PRIMARY KEY, signature TEXT, started BIGINT, result TEXT)")
         sql("CREATE TABLE IF NOT EXISTS shape_attempts(id TEXT PRIMARY KEY, started BIGINT)")
+        community.setup(sql)
         yield sql
         db.commit()
     finally:
@@ -83,13 +84,16 @@ def route(env):
             room=secrets.token_urlsafe(12);key=secrets.token_urlsafe(32)
             sql('INSERT INTO rooms VALUES(?,?,?,?,?)',(room,digest(key),'{}','Upcoming',int(time.time())))
             return 201,{'room':room,'key':key}
-        match=re.fullmatch(r'/rooms/([A-Za-z0-9_-]{16})(?:/(profile|event|job))?',path)
+        match=re.fullmatch(r'/rooms/([A-Za-z0-9_-]{16})(?:/(profile|event|job|track|impact|poster|rotate|check|message|messages|reply))?',path)
         if not match:return 404,{}
         room,action=match.groups()
         row=sql('SELECT owner,profile,state FROM rooms WHERE id=?',(room,)).fetchone()
         if not row:return 404,{'error':'Room not found.'}
         if method=='GET' and not action:return 200,{'profile':json.loads(row[1]),'status':row[2]}
-        if not hmac.compare_digest(row[0],digest(env.get('HTTP_AUTHORIZATION','').removeprefix('Bearer '))):return 403,{'error':'Only the seller who created this room can edit.'}
+        owner=hmac.compare_digest(row[0],digest(env.get('HTTP_AUTHORIZATION','').removeprefix('Bearer ')))
+        if action in ('track','impact','poster','rotate','check','message','messages','reply'):
+            return community.handle(sql,room,action,method,d,owner,origin or ORIGIN)
+        if not owner:return 403,{'error':'Only the seller who created this room can edit.'}
         if method=='POST' and action=='profile':
             sql('UPDATE rooms SET profile=? WHERE id=?',(json.dumps(valid_profile(d)),room));return 200,{'saved':True}
         if method=='POST' and action=='event' and d.get('status') in ('Live now','Upcoming','Finished'):
