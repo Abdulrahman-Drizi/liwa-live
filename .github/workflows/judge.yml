@@ -62,4 +62,4 @@ jobs:
             await b.close();
           })();
           JS
-          python3 tests/live_shape.py front.jpg side.jpg
+          NODE_PATH=/tmp/liwa-test/node_modules node tests/live_product.cjs
