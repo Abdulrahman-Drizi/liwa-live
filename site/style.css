@@ -241,3 +241,4 @@ dialog::backdrop{background:#102b30aa;backdrop-filter:blur(3px)}
 .world .sheet .dismiss{min-height:32px;width:32px}
 .world .sheet .dismiss .icon{flex-shrink:0}
 @media(max-height:560px){.world .sheet small{display:none}.world .sheet p{margin-right:23px}}
+#views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:12px 0}#views input{min-width:0;width:100%}#sourceDetails .consent{display:flex;align-items:flex-start;gap:10px}#consent{width:20px;height:20px;flex:none}#jobMsg{color:var(--teal);font-weight:600;margin:8px 0}

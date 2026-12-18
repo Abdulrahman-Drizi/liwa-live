@@ -113,12 +113,18 @@ Future sustainability opportunities include partnerships with festival organizer
 ## Technology
 
 - **Immersive experiences:** WebGL and GLB 3D models.
-- **AI integration:** Meshy photo-to-3D reconstruction.
+- **AI integration:** Tencent Hunyuan3D-2mv on Hugging Face Spaces.
 - **Backend:** Python and PostgreSQL.
 - **Deployment:** Render.
 - **Accessibility:** Browser-based experience with alternative list navigation.
 
-The core experience is functional without AI credentials. Paid AI reconstruction remains subject to provider configuration and approval.
+The core experience is functional without AI credentials. For optional shape generation, set `HF_TOKEN` only on the Render API service. This shared free demo caps submissions at three attempts per rolling 24 hours. Space availability and the account GPU quota also apply.
+
+### Try photo reconstruction
+
+In Sell, select **Reconstruct from phone photos**. Use the front and 1–3 other angles of the same isolated object. Choose matching sides and confirm consent before generating. The browser resizes the photos and sends them via the server to the [public Tencent Space](https://huggingface.co/spaces/tencent/Hunyuan3D-2mv). Avoid sensitive images. The output is an estimated, untextured product shape. Add a product photo separately for color. This does not scan an entire booth.
+
+Use **Check status** to resume in the same seller workspace. Preview and publish to share the result with your visitors. Unpublished results are seller-only and expire after 24 hours. Generated GLBs must fit 3 MB. Use a template if the shared GPU is unavailable.
 
 ## Team CyberSound
 

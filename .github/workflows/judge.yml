@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/test_rooms.py
+      - run: python3 tests/test_rooms.py && python3 tests/test_shapes.py
       - run: npm install --prefix /tmp/liwa-test playwright@1.56.1
       - run: |
           python3 tests/serve.py >/tmp/liwa-server.log 2>&1 &
@@ -26,10 +26,10 @@ jobs:
         if: inputs.production || contains(github.event.head_commit.message, '[verify live]')
         run: |
           for i in {1..48}; do
-            curl -fsS --max-time 8 https://liwa-live.onrender.com/festival.mjs -o /tmp/live-module && cmp -s site/festival.mjs /tmp/live-module && break
+            curl -fsS --max-time 8 https://liwa-live.onrender.com/guide.mjs -o /tmp/live-module && cmp -s site/guide.mjs /tmp/live-module && break
             sleep 5
           done
-          cmp site/festival.mjs /tmp/live-module
+          cmp site/guide.mjs /tmp/live-module
           NODE_PATH=/tmp/liwa-test/node_modules DEMO_URL=https://liwa-live.onrender.com node tests/browser.cjs
   provider-schema:
     runs-on: ubuntu-latest

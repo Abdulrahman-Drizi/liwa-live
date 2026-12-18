@@ -139,7 +139,7 @@ async function booth(i){
       ${scene()}
       <div class="view-tabs">
         ${i===0?`<button id="inside" aria-pressed="${!product&&!still}">Booth</button>
-        <button id="product" aria-pressed="${product}">Inspect basket</button>
+        <button id="product" aria-pressed="${product}">${s.productGlb?'Inspect product':'Inspect basket'}</button>
         <button id="still" aria-pressed="${still}">${s.photo?'Photo':'Still view'}</button>`:''}
         ${!still?btn('Rotate','turn'):''}
       </div>
@@ -170,11 +170,12 @@ async function booth(i){
     if(showProduct&&!product&&!still){
       const pin=document.createElement('button');
       pin.className='itempin';
-      pin.textContent='Inspect basket ↗';
+      pin.textContent=s.productGlb?'Inspect product ↗':'Inspect basket ↗';
       pin.onclick=()=>{mode='product';render()};
       pins.push(pin);target.append(pin);
     }
-    if(still)target.innerHTML='<img src="assets/product.jpg" alt="Still render of the woven basket">';
+    if(still&&s.productGlb)target.innerHTML='<p class="hint">No product photo supplied. Choose Inspect product to view the generated shape.</p>';
+    else if(still)target.innerHTML='<img src="assets/product.jpg" alt="Still render of the woven basket">';
     else viewer=festival($('canvas'),kind,pins);
   }
   act('turn',()=>{
@@ -324,10 +325,74 @@ async function sell(){
     }finally{button.disabled=false}
   });
  $('source').value=s.glb?'Upload GLB':'Prepared weaving booth';
- function source(){preview=null;$('draft').replaceChildren();const n=$('source').selectedIndex;
- $('sourceDetails').innerHTML=n===1?'<label>Self-contained GLB 2.0 (up to 3 MB)<input type="file" id="model" accept=".glb"></label>':n===2?'<p>Booth-scale reconstruction is experimental. Meshy supports one isolated product. Use 2–4 views, front first, with consistent light and no people. Activation requires an operator key and spending approval.</p><input id="views" type="file" multiple accept="image/jpeg,image/png,image/webp"><label><input id="consent" type="checkbox">I own these photos and consent to sending them to Meshy.</label>'+field('approval','Operator approval code','','password')+btn('Submit product job','submitJob')+btn('Check job status','jobStatus')+'<p id="jobMsg"></p>':'<p>Original weaving booth template with loom and display table.</p>';
- if(n===2){const target=$('jobMsg');request('/health').then(r=>{if(!r.reconstruction){target.textContent='Photo reconstruction is awaiting activation.';if(target.isConnected)$('submitJob').disabled=true}}).catch(()=>{target.textContent='Reconstruction status unavailable.'})}
- act('submitJob',async()=>{const files=[...$('views').files];if(files.length<2||files.length>4||!$('consent').checked)throw Error('Choose 2–4 views and confirm consent.');if(files.reduce((a,f)=>a+f.size,0)>4000000)throw Error('Use photos under 4 MB combined.');const photos=await Promise.all(files.map(readFile));const r=await request('/rooms/'+room+'/job',{photos,consent:$('consent').checked,approval:$('approval').value});$('jobMsg').textContent=r.status});act('jobStatus',async()=>{const r=await request('/rooms/'+room+'/job');$('jobMsg').textContent=r.status;const url=r.output?.model_urls?.glb;if(url&&r.status==='SUCCEEDED'){const download=await fetch(url);if(!download.ok)throw Error('Model download expired.');const blob=await download.blob();if(blob.size>3e6)throw Error('Export a GLB under 3 MB and choose Upload GLB.');asset.reconstructed=(await readFile(blob)).split(',')[1];$('jobMsg').textContent='Product reconstruction ready for preview.'}})}
+ function source(){
+   invalidate();
+   const n=$('source').selectedIndex;
+   const target=$('sourceDetails');
+   target.innerHTML=n===1?'<label>Self-contained GLB 2.0 (up to 3 MB)<input type="file" id="model" accept=".glb"></label>':n===2?`
+      <h3>Build a 3D product</h3>
+      <p>Photograph one item against a plain background. Keep the entire item in frame and the lighting consistent. Add the front and at least one more angle.</p>
+      <p class="hint">Hunyuan3D estimates shape only. The booth stays the same. Add a product photo above to show colors and patterns.</p>
+      <div id="views">${['Front','Back','Left','Right'].map(side=>'<label>'+side+'<input type="file" accept="image/jpeg,image/png,image/webp"></label>').join('')}</div>
+      <label class="consent"><input id="consent" type="checkbox">I own these images and agree to send them to Tencent’s public Hugging Face Space. No people or sensitive details.</label>
+      <p class="hint">Shared free GPU · up to 3 attempts per day across the demo. A generation can take several minutes.</p>
+      <div class="actions"><button id="submitJob" disabled>Generate shape</button><button id="jobStatus">Check status</button></div>
+      <p id="jobMsg" role="status">Checking availability…</p>`:'<p>Original weaving booth template with loom and display table.</p>';
+   if(n!==2)return;
+   const msg=$('jobMsg'),submit=$('submitJob'),fields=[...$('views').querySelectorAll('input')];
+   const path='/rooms/'+room+'/job';
+   let epoch=0;
+   asset={};
+   function display(result,id){
+     if(!msg.isConnected||id!==epoch)return;
+     submit.disabled=false;
+     if(result.status==='READY'){
+       asset.reconstructed=result.model;
+       msg.textContent='3D shape ready. Select Preview before publishing below.';
+     }else if(result.status==='FAILED')msg.textContent=result.message;
+     else if(result.status==='EMPTY')msg.textContent='Ready for photos.';
+     else{
+       submit.disabled=true;
+       msg.textContent=({UPLOADING:'Sending photos…',QUEUED:'Waiting for the GPU or generating your model…',DOWNLOADING:'Checking the model…'})[result.status]||'Starting…';
+       setTimeout(()=>{if(msg.isConnected&&id===epoch)check(id)},5000);
+     }
+   }
+   async function check(id){
+     try{display(await request(path),id)}
+     catch(e){if(id===epoch)msg.textContent=e.message+' Use Check status to reconnect.'}
+   }
+   check(epoch);
+   for(const field of fields)field.onchange=()=>{
+     epoch++;asset={};submit.disabled=false;
+     msg.textContent='Views changed. Generate a new shape before previewing.';
+   };
+   act('jobStatus',()=>check(++epoch));
+   act('submitJob',async()=>{
+     const files=fields.map(input=>input.files[0]);
+     if(!files[0]||files.filter(Boolean).length<2||!$('consent').checked){
+       msg.textContent='Choose a front photo, another angle and confirm consent.';return
+     }
+     invalidate();
+     const id=++epoch;
+     submit.disabled=true;asset={};msg.textContent='Preparing photos…';
+     try{
+       const photos=[];
+       for(const file of files){
+         if(!file){photos.push(null);continue}
+         if(file.size>15000000)throw Error('Choose images under 15 MB each.');
+         const img=await createImageBitmap(file);
+         const c=document.createElement('canvas'),scale=Math.min(1,960/Math.max(img.width,img.height));
+         c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+         const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+         ctx.drawImage(img,0,0,c.width,c.height);img.close();
+         photos.push(c.toDataURL('image/jpeg',.86));
+       }
+       if(id!==epoch||!msg.isConnected)return;
+       if(!$('consent').checked)throw Error('Confirm consent to send the images.');
+       display(await request(path,{photos,consent:true}),id);
+     }catch(e){if(id===epoch){submit.disabled=false;msg.textContent=e.message+' Check status before retrying.'}}
+   });
+ }
  $('source').onchange=source;source();
  act('preview',async()=>{invalidate();const stamp=revision;const data=Object.fromEntries(['name','intro','description','price','time','contact'].map(k=>[k,$(k).value]));data.product=$('productName').value;
  const photo=$('photo').files[0];if(photo?.size>1e6)throw Error('Choose a photo under 1 MB.');data.photo=photo?await readFile(photo):s.photo;
