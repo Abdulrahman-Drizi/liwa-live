@@ -37,15 +37,12 @@ def upload(photos):
         paths=iter(json.load(response))
     return [{'path':next(paths),'meta':{'_type':'gradio.FileData'}} if p else None for p in photos]
 
-def generate(photos,progress):
-    views=upload(photos)
-    # caption, single image, front/back/left/right, turbo settings and modest mesh resolution
-    data=[None,None,*views,5,5.0,1234,128,True,8000,False]
-    with send(CALL,json.dumps({'data':data}).encode()) as response:
+def predict(endpoint,data,progress):
+    with send(endpoint,json.dumps({'data':data}).encode()) as response:
         event=json.load(response)['event_id']
     progress('QUEUED')
     end=time.monotonic()+300
-    with send(CALL+'/'+quote(event,safe='')) as stream:
+    with send(endpoint+'/'+quote(event,safe='')) as stream:
         kind=''
         for line in stream:
             if time.monotonic()>end:break
@@ -55,15 +52,32 @@ def generate(photos,progress):
                 if b'quota' in line.lower():raise JobError('Free GPU quota exhausted. Try tomorrow.')
                 raise JobError('Hugging Face could not build this shape. Check the free GPU quota or try clearer views.')
             if kind==b'complete':
-                output=json.loads(line[5:])[0]
-                path=output.get('value',output)['path']
+                output=json.loads(line[5:])[0 if endpoint==CALL else 1]
+                file=output.get('value',output)
+                path=file['path']
                 break
         else:raise JobError('The Space stopped responding. No result received.')
     if kind!=b'complete' or not path.endswith('.glb'):raise JobError('The Space timed out or returned no GLB.')
-    progress('DOWNLOADING')
+    return file
+
+def download(file):
+    path=file['path']
     with send('/file='+quote(path)) as response:
         raw=response.read(3000001)
-    if len(raw)>3000000:raise JobError('Model exceeds 3 MB. Try a simpler product.')
+    return raw
+
+def generate(photos,progress):
+    views=upload(photos)
+    # front/back/left/right, turbo, compact resolution for mobile.
+    file=predict(CALL,[None,None,*views,5,5.0,1234,80,True,8000,False],progress)
+    progress('DOWNLOADING')
+    raw=download(file)
+    if len(raw)>3000000:
+        # Re-export the same geometry without a second GPU generation.
+        progress('SIMPLIFYING')
+        file=predict('/call/on_export_click',[file,None,'glb',True,False,22000],progress)
+        raw=download(file)
+    if len(raw)>3000000:raise JobError('The simplified model still exceeds 3 MB.')
     return base64.b64encode(raw).decode()
 
 def run(photos,progress):
