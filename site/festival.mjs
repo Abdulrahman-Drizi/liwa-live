@@ -1,3 +1,4 @@
+import {trail} from './trail.mjs';
 import {renderMap} from './map-draw.mjs';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -133,7 +134,7 @@ export function festival(canvas,key,pins=[],failed=()=>{},select=()=>{}){
     finishTour();
     if(next===walking)return;
     selected=null;walking=next;
-    if(walking){resetWalk();dx=dy=0;zoom=1}
+    if(walking){dx=dy=0;zoom=1}
     keys.clear();
     stickX=stickY=0;
     fromPose=lastPose;
@@ -251,6 +252,54 @@ export function festival(canvas,key,pins=[],failed=()=>{},select=()=>{}){
     if(mx||mz||turn)dirty=true;
   }
 
+  let stops=[],grid,route=[],lastCell='',firstLeg=0;
+  function plan(ids){
+    stops=[...ids];lastCell='';dirty=true;
+    $('trail').hidden=!stops.length;
+    $('directions').hidden=!stops.length;
+    world.classList.toggle('routing',!!stops.length);
+    if(stops.length){
+      finishTour();
+      if(!walking){dx=dy=0;zoom=1;orbit=0}
+    }
+  }
+  function drawTrail(matrix,w,h){
+    if(!stops.length)return;
+    const cell=[Math.round(x),Math.round(z),...stops].join();
+    if(cell!==lastCell){
+      lastCell=cell;
+      grid||=trail((a,b)=>blocked(a,b,renderer.objects));
+      route=[];
+      let a=x,b=z;
+      for(const i of stops){
+        const [tx,,tz]=anchors[i];
+        const part=grid(a,b,tx,tz+[5,5,5,7,6][i]);
+        if(!route.length)firstLeg=part.length-1;
+        route.push(...part);
+        [a,b]=part.at(-1);
+      }
+    }
+    const [nx,nz]=route[Math.min(3,firstLeg)];
+    const turn=Math.atan2(nx-x,z-nz)+yaw;
+    $('pointer').style.transform='rotate('+(walking?turn:0)+'rad)';
+    const arrived=firstLeg<=2;
+    $('waypoint').textContent=pins[stops[0]].querySelector('span').textContent;
+    const ar=document.documentElement.lang==='ar';
+    $('remaining').textContent=arrived?(ar?'وصلت':'Arrived'):(ar?'تقريباً ':'~')+Math.ceil(route.length/1.35)+(ar?' ث · مسار افتراضي':' sec · virtual route');
+    $('nextStop').hidden=stops.length<2;
+    let line='',pen=false;
+    for(const [a,b] of route){
+      const [u,v,d]=project(matrix,[a,.24,b],w,h);
+      if(d<.4){pen=false;continue}
+      line+=(pen?'L':'M')+u.toFixed(1)+' '+v.toFixed(1);pen=true;
+    }
+    $('ribbon').setAttribute('d',line);
+    $('waypoint').onclick=()=>select(stops[0]);
+  }
+  if(map){
+    on($('nextStop'),'click',()=>{if(selected!==null)select(null);plan(stops.slice(1))});
+    on($('stopTrail'),'click',()=>plan([]));
+  }
   function labelPositions(matrix,w,h){
     const used=[];
     const panel=$('place');
@@ -360,6 +409,7 @@ export function festival(canvas,key,pins=[],failed=()=>{},select=()=>{}){
     }
     const tangent=Math.tan(pose[5]/2);
     renderer.draw(matrix,eye,[tangent,-Math.tan(pose[4]),aspect,-.53+Math.sin(pose[3])],time,active);
+    if(map)drawTrail(matrix,w,h);
     if(dirty||map)labelPositions(matrix,w,h);
     if(!changeAt)fromPose=null;
     dirty=false;
@@ -375,7 +425,7 @@ export function festival(canvas,key,pins=[],failed=()=>{},select=()=>{}){
     const sun=camera([0,0,5],-2.146,.754,1,1,151);
     renderer=await renderMap(gl,data,root,sun);
     if(closed)return;
-    tour=map&&!played&&motion()&&!location.search&&!world.classList.contains('interacted');
+    tour=map&&!stops.length&&!played&&motion()&&!location.search&&!world.classList.contains('interacted');
     if(map)played=true;
     world.classList.toggle('tour',tour);
     dirty=true;
@@ -388,7 +438,7 @@ export function festival(canvas,key,pins=[],failed=()=>{},select=()=>{}){
     failed();
   });
   return {
-    zoom:magnify,reset,finishTour,focusPlace,
+    plan,zoom:magnify,reset,finishTour,focusPlace,
     turn(){angle+=.65;dirty=true},
     destroy(){
       closed=true;

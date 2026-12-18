@@ -242,3 +242,78 @@ dialog::backdrop{background:#102b30aa;backdrop-filter:blur(3px)}
 .world .sheet .dismiss .icon{flex-shrink:0}
 @media(max-height:560px){.world .sheet small{display:none}.world .sheet p{margin-right:23px}}
 #views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:12px 0}#views input{min-width:0;width:100%}#sourceDetails .consent{display:flex;align-items:flex-start;gap:10px}#consent{width:20px;height:20px;flex:none}#jobMsg{color:var(--teal);font-weight:600;margin:8px 0}
+
+/* Village tools */
+#lang{margin-inline-start:auto;margin-inline-end:9px;font-size:14px;min-height:42px}
+#welcome #welcomeLang{justify-content:center;padding:5px;margin-top:4px}
+#tools h2{margin-top:6px}
+#tools form button{padding:0;width:44px;font-size:22px}
+#tools p{overflow-wrap:anywhere}
+#tools .actions{margin:10px 0}
+#tools .actions button{flex:auto}
+#tools form{margin-inline-start:6px}
+#tools h3{font-size:24px}
+#planner,#directions{position:absolute;z-index:2;bottom:calc(var(--bottom) + 80px);left:50%;transform:translateX(-50%);box-shadow:var(--lift);border:0;border-radius:24px}
+#planner{padding:12px 19px;background:var(--ink);color:white;white-space:nowrap}
+#planner .icon{color:var(--gold)}
+.world:not(.model-ready) #planner,.tour #planner,.routing #planner,.routing .walk-ui p,.walking #planner,.world:has(.sheet:not([hidden])) #planner,.world:has(.sheet:not([hidden])) #directions{display:none}
+#directions{display:flex;background:var(--ink);color:white;align-items:center;padding:7px 11px;gap:9px;max-width:94%;direction:ltr}
+#directions button{background:transparent;color:white;padding:4px;min-height:34px;border:0}
+#directions #waypoint{font-size:15px;display:block;min-height:22px;padding:0;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pointer{font-size:26px;color:var(--gold);font-weight:bold}
+#remaining{white-space:nowrap;font-size:12px;color:#f9dfb1}
+#stopTrail{width:35px;font-size:24px}
+#trail{position:absolute;inset:0;pointer-events:none;direction:ltr}
+#trail path{stroke:#72340b;stroke-width:8px;stroke-linejoin:round;stroke-linecap:round}
+#trail use{stroke:#ffdb70;stroke-width:5px;stroke-dasharray:8 9;animation:traverse 1s linear infinite}
+#trail #ribbon{stroke:inherit;stroke-width:inherit}
+#trail svg{stroke:#813713;stroke-width:8px}
+.paused #trail use{animation:none}
+@keyframes traverse{to{stroke-dashoffset:-34}}
+@media(prefers-reduced-motion:reduce){#trail use{animation:none}}
+#navigate{width:100%;margin-top:7px;min-height:38px;padding:6px;font-size:13px}
+.actions #navigate{width:auto;min-height:44px;margin:0;padding:9px 13px}
+.pick label,.stamp,.thread{display:flex;align-items:center;gap:11px;padding:12px;background:#f4efe3;border-radius:14px;margin:6px 0;overflow-wrap:anywhere}
+.pick label small{margin-inline-start:auto}
+.stamp,.thread{display:grid;gap:5px;text-decoration:none}
+.stamp span{font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.metrics div{display:grid;align-content:start;background:#f3ecdc;border-radius:15px;padding:12px;line-height:1.24}
+.metrics div:nth-child(7),.metrics div:nth-child(8),.metrics div:nth-child(9){background:#174946;color:white}
+.metrics strong{font:32px Georgia,serif}
+.metrics span{font-size:13px}
+.printout{text-align:center}
+.printout img{margin:auto;background:white;display:block;width:min(100%,290px)}
+.printout strong{font:700 20px monospace;letter-spacing:.12em}
+.switches{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.switches button:first-child,.souk{background:#154743;color:#fffdf7}
+.souk{padding:24px;margin:0 0 20px;border-radius:20px;background:linear-gradient(100deg,#153e3c,#26675d)}
+.souk small{color:var(--gold)}
+.souk h2{margin:10px 0}
+#soukAsk{display:block;margin:12px 0}
+.host{position:static}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] #welcome h1{font-family:Tahoma,Arial,sans-serif;letter-spacing:normal;line-height:1.3}
+[dir=rtl] small{letter-spacing:0}
+[dir=rtl] .pin{text-align:right}
+[dir=rtl] .brand,[dir=rtl] .share a,[dir=rtl] input[type=url]{direction:ltr}
+[dir=rtl] #tools form{float:left}
+[dir=rtl] .world .sheet .dismiss{left:3px;right:auto}
+[dir=rtl] .world .sheet small{padding-right:0;padding-left:25px}
+[dir=rtl] .model-fallback #list:after{content:'تصفح الأماكن'}
+@media(max-width:730px){
+ #lang,body:has(.world) #lang{padding:6px 10px;font-size:12px}
+ .world .sheet .story{-webkit-line-clamp:2}
+ .switches button{flex:auto;padding:9px;font-size:13px}
+ .walking.routing #stick{bottom:166px}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .metrics div{padding:10px}
+ .world.routing .controls{bottom:calc(var(--bottom) + 240px)}
+ .world.routing .pins{z-index:auto}
+ .world .controls{z-index:2}
+}
+@media(min-width:731px) and (max-width:940px){body:has(.world) .refs span{display:none}}
+@media print{
+ body:has(.printout)>:not(#tools),#tools:has(.printout)>:not(.printout){display:none!important}
+ #tools:has(.printout){position:static;border:none;max-height:none;width:100%}
+ #tools::backdrop{background:white}
+}

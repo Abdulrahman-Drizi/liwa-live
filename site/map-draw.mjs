@@ -103,6 +103,11 @@ void main(){
     float fog=smoothstep(34.,185.,distanceToEye);
     col=mix(col,vec3(1.,.804,.627),min(.78,fog*.72));
   }
+  if(!isolated){
+    float dusk=.5-.5*cos(time*.043);
+    col=mix(col,col*vec3(.43,.51,.75)+vec3(.028,.02,.05),dusk);
+    if(kind==4)col+=dusk*vec3(.61,.39,.09);
+  }
   outColor=vec4(col,alpha);
 }`;
 
@@ -116,6 +121,7 @@ const skyFragment=`#version 300 es
 precision highp float;
 in vec2 xy;
 uniform vec4 horizon;
+uniform float dusk;
 out vec4 color;
 void main(){
   float y=xy.y*horizon.x+horizon.y;
@@ -124,6 +130,7 @@ void main(){
   float r=length(vec2(xy.x*horizon.z*horizon.x-horizon.w,y-.225));
   sky+=vec3(.39,.32,.14)*exp(-r*5.);
   sky=mix(sky,vec3(1.,.98,.81),1.-smoothstep(.046,.05,r));
+  sky=mix(sky,mix(vec3(.92,.46,.29),vec3(.09,.12,.29),smoothstep(-.1,.38,y)),dusk);
   color=vec4(sky,1.);
 }`;
 
@@ -339,6 +346,7 @@ export async function renderMap(gl,{model:j,bytes,start},root,sunMatrix) {
       gl.disable(gl.DEPTH_TEST);
       gl.useProgram(sky.p);
       gl.uniform4fv(sky.u.horizon,horizon);
+      gl.uniform1f(sky.u.dusk,.5-.5*Math.cos(time*.043));
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.enable(gl.DEPTH_TEST);
     }
