@@ -1,7 +1,7 @@
 name: Judge journey
 on:
   push:
-    branches: [main]
+    branches: [main, festival-walk]
   workflow_dispatch:
     inputs:
       production:
