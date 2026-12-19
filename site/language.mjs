@@ -38,6 +38,15 @@ Tap a booth|اضغط على خيمة
 Explore booth|ادخل الخيمة
 Explore venue|ادخل الموقع
 Live now|مباشر الآن
+Demonstration in progress|العرض جارٍ الآن
+Saved. Find it under Discover → Saved sellers.|تم الحفظ. تجده في استكشف ← المتاجر المحفوظة.
+Saved. Tap Saved sellers to see your list.|تم الحفظ. اضغط على المتاجر المحفوظة لعرض قائمتك.
+Removed from saved sellers.|تمت الإزالة من المتاجر المحفوظة.
+Finish demonstration|إنهاء العرض
+Anyone with your visitor link can already see this booth. Changes here stay private until you publish them.|يمكن لكل من لديه رابط الزوار رؤية متجرك الآن. تبقى التعديلات هنا خاصة حتى تنشرها.
+Drag to move|اسحب للتحرك
+Pinch to zoom|قرّب بإصبعين
+Tap a label|اضغط على اسم
 Upcoming|قريباً
 Finished|انتهى
 Shop|متجر

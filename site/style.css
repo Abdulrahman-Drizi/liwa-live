@@ -317,3 +317,19 @@ dialog::backdrop{background:#102b30aa;backdrop-filter:blur(3px)}
  #tools:has(.printout){position:static;border:none;max-height:none;width:100%}
  #tools::backdrop{background:white}
 }
+
+/* Changes after the student tests */
+.pin.live{background:var(--rust);border:2px solid #fff;z-index:1;animation:glow 1.3s infinite alternate}
+.pin.live small{color:#fff;font-weight:800}
+.pin.live small:before{background:#fff}
+@keyframes glow{from{box-shadow:0 0 0 2px #ffbf6999,0 4px 14px #26150838}to{box-shadow:0 0 0 9px #ffbf6966,0 4px 14px #26150838}}
+.story .onair{display:flex;align-items:center;gap:9px;width:fit-content;margin:0 0 14px;padding:8px 14px;border-radius:30px;background:var(--rust);color:#fff;font-size:14px}
+.onair i,.sign.on:before{width:9px;height:9px;border-radius:50%;background:currentColor;animation:blink 1s infinite alternate}
+.sign.on{display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:14px;background:var(--rust);color:#fff}
+.sign.on:before{content:''}
+@keyframes blink{to{opacity:.35}}
+.gesture{display:none}
+@media(max-width:730px){
+ .pin{font-size:12px}.pin small{font-size:10.5px}.pin span{max-width:118px}
+ .world.model-ready:not(.walking):not(.interacted):not(.routing):not(.tour) .gesture{display:block;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 140px);padding:7px 13px;border-radius:25px;background:#173636cc;color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
+}

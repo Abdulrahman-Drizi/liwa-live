@@ -193,6 +193,7 @@ function map(){
       <button class="primary" id="enter"></button><button id="navigate">Navigate here</button>
       <button class="dismiss" aria-label="Close place card">${icon('close')}</button>
     </aside>
+    <p class="gesture">Drag to move · Pinch to zoom · Tap a label</p>
     <div class="caption">Liwa International Festival · Illustrative map</div>
   </section>`;
   const world=document.querySelector('.world'),panel=world.querySelector('.sheet');
@@ -273,6 +274,7 @@ async function booth(i){
       </div>
     </div>
     <div class="story">
+      ${i===0&&status==='Live now'?'<p class="onair"><i></i><b>Live now</b><span>Demonstration in progress</span></p>':''}
       <small>${venue?'Venue':'Tent'} 0${i+1} · ${esc(s.craft)} · Sample</small>
       <h1>${esc(s.name)}</h1>
       <p>${esc(s.intro)}</p>
@@ -329,7 +331,10 @@ async function booth(i){
     $('visit').setAttribute('aria-pressed',String(!!notes[i]?.visited));
   }
   flags();
-  for(const [id,k] of [['save','saved'],['visit','visited']])act(id,()=>{flag(i,k);if(notes[i][k])track(id,i);flags()});
+  for(const [id,k] of [['save','saved'],['visit','visited']])act(id,()=>{
+    flag(i,k);if(notes[i][k])track(id,i);flags();
+    if(id==='save')notify(t(notes[i].saved?'Saved. Find it under Discover → Saved sellers.':'Removed from saved sellers.'));
+  });
   act('why',()=>$('evidence').showModal());
   act('enquire',()=>{
     $('enquiry').innerHTML='<h3>Contact after Liwa</h3><p>'+esc(s.product)+' · '+esc(s.name)+'</p>'+(s.contact?'<a id="outgoing" href="'+esc(s.contact)+'" target="_blank" rel="noreferrer">Open seller’s enquiry link ↗</a>':'<p>This demo records your interest on this device.</p>'+btn('Confirm demo enquiry','confirm'));
@@ -384,6 +389,7 @@ function discover(){
   $('filter').onchange=e=>{filter=e.target.value;render()};
   for(const el of document.querySelectorAll('.bookmark'))el.onclick=()=>{
     const i=Number(el.dataset.i);flag(i,'saved');if(notes[i].saved)track('save',i);
+    notify(t(notes[i].saved?'Saved. Tap Saved sellers to see your list.':'Removed from saved sellers.'));
     if(savedOnly)render();else el.setAttribute('aria-pressed',String(notes[i].saved));
   };
   act('saved',()=>{savedOnly=!savedOnly;filter='All';render()});
@@ -420,7 +426,7 @@ async function sell(){
         <p class="hint">Open Seller impact to read and reply to questions.</p>
         <h3>Palm weaving demonstration</h3>
         <p class="sign"></p>
-        <div class="actions">${btn('Start demonstration','start',true)}${btn('Finish','finish')}</div>
+        <div class="actions">${btn('Start demonstration','start',true)}${btn('Finish demonstration','finish')}</div>
         <details><summary>Change start time</summary>
           ${field('delayTime','New start · UAE time',s.time,'time')}
           ${btn('Delay demonstration','delay')}
@@ -428,6 +434,7 @@ async function sell(){
       </section>
       <section class="card editor">
         <h2>Edit profile</h2>
+        <p class="hint">Anyone with your visitor link can already see this booth. Changes here stay private until you publish them.</p>
         ${field('name','Seller name',s.name)}
         <label>Introduction<textarea maxlength="400" id="intro" rows="3">${esc(s.intro)}</textarea></label>
         <button class="link" id="draftIntro">Draft introduction from product</button>
@@ -450,7 +457,9 @@ async function sell(){
     invalidate();
   });
   function showStatus(){
-    document.querySelector('.sign').textContent=status+' · '+seller(0).time+' UAE';
+    const sign=document.querySelector('.sign');
+    sign.textContent=status+' · '+seller(0).time+' UAE';
+    sign.classList.toggle('on',status==='Live now');
     $('start').hidden=status==='Live now';
     $('finish').hidden=status!=='Live now';
   }
