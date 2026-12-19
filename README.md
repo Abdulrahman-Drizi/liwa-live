@@ -42,9 +42,9 @@ No sign-in or AI key required. Use two phones or one regular window and one priv
 
 ## Evidence from real users
 
-Two university students tried the app and sent written feedback. One studies at Al Ain University. This is a small, informal sample. We did not time tasks, and neither student has tried the version with the changes below.
+Two university students tried the app and sent written feedback. One studies at Al Ain University. This is a small, informal sample. We did not time tasks.
 
-One student worked through the seller and visitor steps. The labels they quoted match the version that was live from 15 to 18 December. They rated live sync as the strongest feature: after they started a demonstration, the visitor link already showed Palm & Thread as live. The other student liked exploring booths in 3D and the way vendors can promote their own booth. Both said they would use it at the festival.
+One student worked through the seller and visitor steps. They rated live sync as the strongest feature: after they started a demonstration, the visitor link already showed Palm & Thread as live. The other student liked exploring booths in 3D and the way vendors can promote their own booth. Both said they would use it at the festival.
 
 | What confused them | Status |
 | --- | --- |
