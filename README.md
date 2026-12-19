@@ -4,11 +4,13 @@
 
 At Liwa International Festival in Al Dhafra, a craft seller has a short window to reach visitors. Liwa Live lets the seller announce a demonstration, show how a product is made and keep taking questions after the festival. The visitor follows a live pin into a 3D tent, inspects the basket and saves the maker. Later, they can ask for a different size and receive a reply.
 
+The festival is large. The last edition drew [more than 700,000 visitors, with 274,440 at Liwa Village](https://en.aletihad.ae/amp/news/culture/4646231/liwa-international-festival-2026--liwa-2026--highlights-al-d). One maker in one tent is easy to miss.
+
 **Team CyberSound · Tatweer Hackathon 2026 · Track 2 — Community**
 
-[Open the MVP](https://liwa-live.onrender.com/) · [Try the basket in Tent 01](https://liwa-live.onrender.com/#tent-1) · [Seller studio](https://liwa-live.onrender.com/#sell) · [Tested source](https://github.com/Abdulrahman-Drizi/liwa-live/tree/a3673f1700cac18d519d326890e9f03c5e4e4c9d) · [Public deployment test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50296857432)
+[Open the MVP](https://liwa-live.onrender.com/) · [Try the basket in Tent 01](https://liwa-live.onrender.com/#tent-1) · [Seller studio](https://liwa-live.onrender.com/#sell) · [Tested source](https://github.com/Abdulrahman-Drizi/liwa-live/tree/a3673f1700cac18d519d326890e9f03c5e4e4c9d) · [Public deployment test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50296857432) · [Proof file for judges](JUDGES.md)
 
-> **Review the deployed version on [festival-walk](https://github.com/Abdulrahman-Drizi/liwa-live/tree/festival-walk).** GitHub opens the earlier code on main. The December 18 walkthrough tested release `a3673f1` in two independent browser sessions. For the full demo use the visitor link generated in Sell.
+> `main` now holds the deployed version. The December 18 walkthrough tested release `a3673f1` in two independent browser sessions. For the full demo use the visitor link generated in Sell.
 
 ## Changes since Milestone 3
 
@@ -16,6 +18,7 @@ At Liwa International Festival in Al Dhafra, a craft seller has a short window t
 - Added a printable booth code, a visitor passport and a seller dashboard that distinguishes self-reported visits from confirmed codes.
 - Opened the After Liwa souk with private questions and seller replies. A visitor can return to the same maker after a demonstration ends.
 - Added optional AI product reconstruction from multiple views. [A separate generation test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50269094076) used rendered basket views. The live walkthrough works without generating a model.
+- Merged the deployed branch into `main` and added [JUDGES.md](JUDGES.md), with a data flow diagram and a list of what is live and what is sample data.
 
 ## Try it in two minutes
 
@@ -38,9 +41,20 @@ No sign-in or AI key required. Use two phones or one regular window and one priv
 
 ## Evidence from real users
 
-<!-- Reserved for anonymised participant observations, changes and retest results. -->
+No documented user tests yet. We have no participant notes, timings or sales to report. The automated tests above check the software, not whether people find it useful. The field test we propose is described under [How to interpret the dashboard](#how-to-interpret-the-dashboard).
 
 ## What is distinctive about Liwa Live?
+
+The closest alternative is the festival's own app. It was [announced in October](https://www.khaleejtimes.com/uae-attractions/abu-dhabi-liwa-international-festival-2026-start-official-app) with these functions:
+
+| | Official Liwa festival app, as announced | Liwa Live |
+| --- | --- | --- |
+| Main job | Plan a festival visit | Connect a visitor with one maker |
+| Content | Event calendar and announcements | A pin the maker switches to live, and a 3D view of the product |
+| Transactions | Camping and RV booking | None. Questions only |
+| After the visit | Not mentioned | Saved makers and replies to questions |
+
+We compared the announcement, not the app itself. Liwa Live could sit beside the official app rather than replace it.
 
 [Map Your Show](https://www.mapyourshow.com/mys-professional) already connects exhibitor directories and floor plans. Our focus is the journey of an Al Dhafra maker. A live weaving pin, the visible construction of a basket, a code displayed at the tent and a later request for a custom size all belong to the same seller. The question for a pilot is whether someone who discovered a maker through the map actually returns to ask them for work.
 
@@ -48,7 +62,18 @@ No sign-in or AI key required. Use two phones or one regular window and one priv
 
 **Proposed pilot:** one artisan, one tent and one festival coordinator. The coordinator checks the listing and tent location, prints the booth code and helps with setup. The maker updates the demonstration and answers questions. Visitors use a phone browser. The seller keeps a contact link available after the programme ends.
 
-**Demo budget:** the static site, API and database use Render’s free configuration. The template walkthrough needs no paid AI calls. A field pilot must budget for staff time, printing, connectivity, reliable database hosting, backups and any extra GPU usage. Before adding sellers, test weak connections, account recovery, moderation and message retention. No revenue or attendance uplift has been measured.
+**Demo budget:** the static site, API and database use Render’s free configuration. The template walkthrough needs no paid AI calls.
+
+| Monthly cost | Demo today | Always on |
+| --- | --- | --- |
+| Static site | $0 | $0 |
+| API | $0, sleeps when idle | $7 |
+| PostgreSQL | $0, expires after 30 days | $6, plus $0.30 per GB stored |
+| **Total** | **$0** | **About $13 plus storage, or AED 48** |
+
+These are [Render's list prices](https://render.com/pricing), checked on 19 December 2026. The cost is per server, not per tent. We have not tested it under festival load.
+
+A field pilot must budget for staff time, printing, connectivity, reliable database hosting, backups and any extra GPU usage. Before adding sellers, test weak connections, account recovery, moderation and message retention. No revenue or attendance uplift has been measured.
 
 ### How to interpret the dashboard
 
@@ -83,12 +108,15 @@ A maker can show the side or back of a product that a single photo hides. **Sell
 
 The linked generation test used two rendered basket views. Testing real artisan phone photos is still part of the pilot. Route suggestions and introduction drafts use local rules.
 
+## AI tools used to build this
+
+Claude helped write documentation and produce the demo video and pitch deck. Tencent Hunyuan3D-2mv is the only AI model the app calls, and only when a seller asks for it.
+
 ## Run and deploy
 
-Use Python 3.11+ from the repository root on [festival-walk](https://github.com/Abdulrahman-Drizi/liwa-live/tree/festival-walk).
+Use Python 3.11+ from the repository root.
 
 ```sh
-git switch festival-walk
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
@@ -106,7 +134,7 @@ npm install --prefix /tmp/liwa-test playwright@1.56.1
 NODE_PATH=/tmp/liwa-test/node_modules node tests/browser.cjs
 ```
 
-- **Render** — Both services use `festival-walk`. Publish `site/` as the static site. For the API install `requirements.txt` and start `gunicorn server:app --threads 4`. See [render.yaml](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/render.yaml). Deploy the API before the site. A new host must update the API URL in [guide.mjs](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/site/guide.mjs) and allowed origin in [server.py](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/server.py).
+- **Render** — Both services deploy the `festival-walk` branch, which we keep identical to `main`. Publish `site/` as the static site. For the API install `requirements.txt` and start `gunicorn server:app --threads 4`. See [render.yaml](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/render.yaml). Deploy the API before the site. A new host must update the API URL in [guide.mjs](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/site/guide.mjs) and allowed origin in [server.py](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/server.py).
 - **Storage** — Set `DATABASE_URL` on the API to the internal PostgreSQL URL. Local development uses SQLite with optional `LIWA_DB` and `LIWA_PORT`. Workspaces, published profiles, events, messages and activity use server storage. Browser storage holds seller access, visitor identifiers, language and saved activity. Clearing storage can lose access. Demo access is browser-based without account recovery.
 - **Optional AI** — Set `HF_TOKEN` only in Render → liwa-live-community-api → Environment and redeploy the API. Keep secrets out of source and static files. The core walkthrough uses no generation quota.
 - **Verification** — [Judge journey](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/.github/workflows/judge.yml) runs API and browser checks. Select the production option to exercise the public site in isolated sessions. Ordinary journey tests check consent without submitting a generation job.
@@ -118,3 +146,5 @@ The setting draws on [Liwa International Festival, 2025–26](https://liwaintern
 **Why explore in 3D?** in the app covers product understanding, engagement and purchase intentions, including limitations. See [Jiang & Benbasat (2004)](https://doi.org/10.1080/07421222.2004.11045817), [Schlosser (2003)](https://doi.org/10.1086/376807) and [Verhagen, Vonkeman & van Dolen (2016)](https://doi.org/10.1089/cyber.2015.0520).
 
 **Team CyberSound** — Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muhammad Faraj Ameer and Faheem Abdul Azees.
+
+Commits by `firstTimeUser` are from Abdulrahman Ahmad Drizi's second GitHub account.
