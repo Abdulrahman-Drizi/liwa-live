@@ -47,7 +47,7 @@ class TwoPhones(unittest.TestCase):
     def test_room(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.env={**os.environ,'LIWA_DB':str(Path(tmp)/'db'),'LIWA_PORT':'8293'}
-            for key in ('DATABASE_URL','MESHY_API_KEY','RECONSTRUCTION_APPROVAL'):self.env.pop(key,None)
+            for key in ('DATABASE_URL','HF_TOKEN'):self.env.pop(key,None)
             self.launch()
             try:
                 code,created=self.call('/rooms',{})

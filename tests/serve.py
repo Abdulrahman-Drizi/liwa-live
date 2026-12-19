@@ -6,6 +6,7 @@ from server import app
 root=Path('site').resolve()
 def demo(env,start):
     p=env['PATH_INFO']
+    env.setdefault('HTTP_ORIGIN','http://'+env['HTTP_HOST'])
     if p.startswith('/rooms') or p=='/health':return app(env,start)
     file=(root/(p.lstrip('/') or 'index.html')).resolve()
     if not file.is_relative_to(root) or not file.is_file():

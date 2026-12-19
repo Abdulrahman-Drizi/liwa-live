@@ -1,7 +1,7 @@
 name: Judge journey
 on:
   push:
-    branches: [main]
+    branches: [main, festival-walk]
   workflow_dispatch:
     inputs:
       production:
@@ -16,7 +16,8 @@ jobs:
     timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/test_rooms.py
+      - run: pip install qrcode==8.2
+      - run: python3 tests/test_rooms.py && python3 tests/test_shapes.py && python3 tests/test_community.py
       - run: npm install --prefix /tmp/liwa-test playwright@1.56.1
       - run: |
           python3 tests/serve.py >/tmp/liwa-server.log 2>&1 &
@@ -26,8 +27,40 @@ jobs:
         if: inputs.production || contains(github.event.head_commit.message, '[verify live]')
         run: |
           for i in {1..48}; do
-            curl -fsS --max-time 8 https://liwa-live.onrender.com/festival.mjs -o /tmp/live-module && cmp -s site/festival.mjs /tmp/live-module && break
+            curl -fsS --max-time 8 https://liwa-live.onrender.com/guide.mjs -o /tmp/live-module && cmp -s site/guide.mjs /tmp/live-module && break
             sleep 5
           done
-          cmp site/festival.mjs /tmp/live-module
+          cmp site/guide.mjs /tmp/live-module
           NODE_PATH=/tmp/liwa-test/node_modules DEMO_URL=https://liwa-live.onrender.com node tests/browser.cjs
+  provider-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/space_info.py
+  shape-check:
+    if: contains(github.event.head_commit.message, '[test shape]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --prefix /tmp/liwa-test playwright@1.56.1
+          python3 tests/serve.py >/tmp/server.log 2>&1 &
+          NODE_PATH=/tmp/liwa-test/node_modules node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+            const page=await b.newPage();
+            await page.goto('http://127.0.0.1:8292/#tent-1');
+            await page.locator('#product').click();
+            await page.locator('.scene.model-ready').waitFor();
+            const c=page.locator('#canvas');
+            await c.screenshot({path:'front.jpg'});
+            await page.locator('#turn').click();
+            await page.locator('#turn').click();
+            await page.waitForTimeout(500);
+            await c.screenshot({path:'side.jpg'});
+            await b.close();
+          })();
+          JS
+          NODE_PATH=/tmp/liwa-test/node_modules node tests/live_product.cjs

@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 PG = os.getenv("DATABASE_URL")
 LIMIT = 5_800_000
 ORIGIN = "https://liwa-live.onrender.com"
-BASE = "https://api.meshy.ai/openapi/v2"
+import threading, reconstruction, community
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
@@ -23,6 +23,9 @@ def database():
     try:
         sql("CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY, owner TEXT, profile TEXT, state TEXT, created BIGINT)")
         sql("CREATE TABLE IF NOT EXISTS jobs(room TEXT PRIMARY KEY, signature TEXT, remote TEXT)")
+        sql("CREATE TABLE IF NOT EXISTS shapes(room TEXT PRIMARY KEY, signature TEXT, started BIGINT, result TEXT)")
+        sql("CREATE TABLE IF NOT EXISTS shape_attempts(id TEXT PRIMARY KEY, started BIGINT)")
+        community.setup(sql)
         yield sql
         db.commit()
     finally:
@@ -55,15 +58,20 @@ def valid_profile(d):
         out[model_key]=d[model_key]
     return out
 
-def provider(path,data=None):
-    req=request.Request(BASE+path,data=json.dumps(data).encode() if data else None,headers={'Authorization':'Bearer '+os.environ['MESHY_API_KEY'],'Content-Type':'application/json'})
-    with request.urlopen(req,timeout=25) as res:return json.load(res)
+def build_shape(room,signature,photos):
+    def progress(status,**extra):
+        if status=='READY':
+            valid_profile(dict(name='Test',intro='Test',product='Test',time='12:00',productGlb=extra['model']))
+        with database() as sql:
+            sql('UPDATE shapes SET result=? WHERE room=? AND signature=?',
+                (json.dumps(dict(status=status,**extra)),room,signature))
+    reconstruction.run(photos,progress)
 
 def route(env):
     method=env['REQUEST_METHOD']; path=env['PATH_INFO'].rstrip('/'); origin=env.get('HTTP_ORIGIN','')
     if origin and origin!=ORIGIN and not re.fullmatch(r'http://(?:localhost|127\.0\.0\.1):\d+',origin):return 403,{}
     if method=='OPTIONS':return 200,{}
-    if path=='/health':return 200,{'ready':True,'reconstruction':bool(os.getenv('MESHY_API_KEY') and os.getenv('RECONSTRUCTION_APPROVAL'))}
+    if path=='/health':return 200,{'ready':True,'reconstruction':bool(os.getenv('HF_TOKEN'))}
     if method not in ['POST','GET']:return 405,{}
     size=int(env.get('CONTENT_LENGTH') or 0)
     if size>LIMIT:return 413,{'error':'Keep the combined photos and model below 4 MB.'}
@@ -76,13 +84,16 @@ def route(env):
             room=secrets.token_urlsafe(12);key=secrets.token_urlsafe(32)
             sql('INSERT INTO rooms VALUES(?,?,?,?,?)',(room,digest(key),'{}','Upcoming',int(time.time())))
             return 201,{'room':room,'key':key}
-        match=re.fullmatch(r'/rooms/([A-Za-z0-9_-]{16})(?:/(profile|event|job))?',path)
+        match=re.fullmatch(r'/rooms/([A-Za-z0-9_-]{16})(?:/(profile|event|job|track|impact|poster|rotate|check|message|messages|reply))?',path)
         if not match:return 404,{}
         room,action=match.groups()
         row=sql('SELECT owner,profile,state FROM rooms WHERE id=?',(room,)).fetchone()
         if not row:return 404,{'error':'Room not found.'}
         if method=='GET' and not action:return 200,{'profile':json.loads(row[1]),'status':row[2]}
-        if not hmac.compare_digest(row[0],digest(env.get('HTTP_AUTHORIZATION','').removeprefix('Bearer '))):return 403,{'error':'Only the seller who created this room can edit.'}
+        owner=hmac.compare_digest(row[0],digest(env.get('HTTP_AUTHORIZATION','').removeprefix('Bearer ')))
+        if action in ('track','impact','poster','rotate','check','message','messages','reply'):
+            return community.handle(sql,room,action,method,d,owner,origin or ORIGIN)
+        if not owner:return 403,{'error':'Only the seller who created this room can edit.'}
         if method=='POST' and action=='profile':
             sql('UPDATE rooms SET profile=? WHERE id=?',(json.dumps(valid_profile(d)),room));return 200,{'saved':True}
         if method=='POST' and action=='event' and d.get('status') in ('Live now','Upcoming','Finished'):
@@ -93,24 +104,35 @@ def route(env):
             else:sql('UPDATE rooms SET state=? WHERE id=?',(d['status'],room))
             return 200,{'saved':True}
         if action!='job':return 405,{}
-        if not os.getenv('MESHY_API_KEY') or not os.getenv('RECONSTRUCTION_APPROVAL'):return 503,{'error':'Product reconstruction is awaiting operator activation.'}
-        job=sql('SELECT signature,remote FROM jobs WHERE room=?',(room,)).fetchone()
-        if method=='GET':
-            if not job or not job[1]:return 409,{'error':'No confirmed provider task. Check provider history before retrying.'}
-            result=provider('/tasks/'+job[1]);return 200,{'status':result.get('status'),'output':result.get('output',{})}
-        if not hmac.compare_digest(str(d.get('approval','')),os.environ['RECONSTRUCTION_APPROVAL']):return 403,{'error':'Operator spending approval is required.'}
-        photos=d.get('photos',[])
-        if d.get('consent') is not True or not isinstance(photos,list) or not 2<=len(photos)<=4:raise ValueError("Consent and 2–4 views of one product are required.")
-        for image in photos:image_data(image)
-        sig=digest(json.dumps(photos))
-        if job:return 409,{'error':'A job already exists for this room. Check its status.'}
-        if not sql("INSERT INTO jobs VALUES(?,?,?) ON CONFLICT(room) DO NOTHING",(room,sig,'')).rowcount:return 409,{'error':'Job already reserved.'}
-    # Commit the reservation before the paid side effect. Never retry an ambiguous POST.
-    result=provider('/multi-image-to-3d',{'image_urls':photos,'ai_model':'meshy-7.5','should_texture':True,'texture_model':'meshy-7','texture_resolution':'2k','target_formats':['glb']})
-    remote=result.get('id') or result.get('result')
-    if not isinstance(remote,str):raise RuntimeError("Unconfirmed provider response")
-    with database() as sql:sql('UPDATE jobs SET remote=? WHERE room=?',(remote,room))
-    return 201,{'status':'PENDING'}
+        if not os.getenv('HF_TOKEN'):return 503,{'error':'Hugging Face is awaiting activation.'}
+        if method=='POST':
+            if PG:sql('SELECT pg_advisory_xact_lock(819273)')
+            else:sql('UPDATE shapes SET started=started WHERE 0=1')
+        now=int(time.time())
+        sql('DELETE FROM shapes WHERE started<?',(now-86400,))
+        job=sql('SELECT signature,started,result FROM shapes WHERE room=?',(room,)).fetchone()
+        result=json.loads(job[2]) if job else {'status':'EMPTY'}
+        if job and now-job[1]>480 and result['status'] not in ('READY','FAILED'):
+            result={'status':'FAILED','message':'Generation interrupted. You can retry.'}
+        if method=='GET':return 200,result
+        photos=d.get('photos')
+        if d.get('consent') is not True or not isinstance(photos,list) or len(photos)!=4 or not photos[0] or sum(bool(v) for v in photos)<2:
+            return 400,{'error':'Choose front and at least one other view, then confirm consent.'}
+        for image in photos:
+            if image is not None:image_data(image)
+        signature=digest(json.dumps(photos))
+        if job and result['status']!='FAILED':
+            if signature==job[0]:return 200,result
+            if result['status']!='READY':return 409,{'error':'A reconstruction is already running.'}
+        if job and now-job[1]<60:return 429,{'error':'Wait one minute between attempts.'}
+        sql('DELETE FROM shape_attempts WHERE started<?',(now-86400,))
+        if sql('SELECT count(*) FROM shape_attempts').fetchone()[0]>=3:
+            return 429,{'error':'Today’s free demo capacity is full. Try tomorrow.'}
+        sql('INSERT INTO shape_attempts VALUES(?,?)',(secrets.token_hex(16),now))
+        sql('INSERT INTO shapes VALUES(?,?,?,?) ON CONFLICT(room) DO UPDATE SET signature=excluded.signature,started=excluded.started,result=excluded.result',
+            (room,signature,now,json.dumps({'status':'STARTING'})))
+    threading.Thread(target=build_shape,args=(room,signature,photos),daemon=True).start()
+    return 202,{'status':'STARTING'}
 
 def app(env,start):
     try:code,payload=route(env)
