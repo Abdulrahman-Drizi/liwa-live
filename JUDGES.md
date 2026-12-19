@@ -4,7 +4,7 @@ Track 2, Community. Team CyberSound.
 
 **What it does:** a craft seller at Liwa International Festival shows visitors when a demonstration is live. Visitors explore the product in 3D, check in at the tent, and can still ask that seller a question after they go home.
 
-[Open the app](https://liwa-live.onrender.com/) | [Seller studio](https://liwa-live.onrender.com/#sell) | [README](README.md)
+[Open the app](https://liwa-live.onrender.com/) | [Demo video, 1:46](https://drive.google.com/file/d/1LLwiZKpJzy7qIyRBcb2Y1-rICYSo66I1/view?usp=sharing) | [Seller studio](https://liwa-live.onrender.com/#sell) | [README](README.md)
 
 ## Check it yourself in two minutes
 

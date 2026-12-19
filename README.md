@@ -8,7 +8,7 @@ The festival is large. The last edition drew [more than 700,000 visitors, with 2
 
 **Team CyberSound · Tatweer Hackathon 2026 · Track 2 — Community**
 
-[Open the MVP](https://liwa-live.onrender.com/) · [Try the basket in Tent 01](https://liwa-live.onrender.com/#tent-1) · [Seller studio](https://liwa-live.onrender.com/#sell) · [Tested source](https://github.com/Abdulrahman-Drizi/liwa-live/tree/a3673f1700cac18d519d326890e9f03c5e4e4c9d) · [Public deployment test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50296857432) · [Proof file for judges](JUDGES.md)
+[Open the MVP](https://liwa-live.onrender.com/) · [Demo video, 1:46](https://drive.google.com/file/d/1LLwiZKpJzy7qIyRBcb2Y1-rICYSo66I1/view?usp=sharing) · [Try the basket in Tent 01](https://liwa-live.onrender.com/#tent-1) · [Seller studio](https://liwa-live.onrender.com/#sell) · [Tested source](https://github.com/Abdulrahman-Drizi/liwa-live/tree/a3673f1700cac18d519d326890e9f03c5e4e4c9d) · [Public deployment test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50296857432) · [Proof file for judges](JUDGES.md)
 
 > `main` now holds the deployed version. The December 18 walkthrough tested release `a3673f1` in two independent browser sessions. For the full demo use the visitor link generated in Sell.
 
