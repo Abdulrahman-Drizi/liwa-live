@@ -1,12 +1,21 @@
-# Liwa Live · From two tents away to a week later
+# Liwa Live · Two tents away
 
-**Can a visitor discover a weaving demonstration two tents away, meet the maker, then ask for a custom basket a week after leaving Liwa?**
+**A visitor can walk past a weaving demonstration without ever seeing the artisan. If they do meet, how will they find that maker again when they get home?**
 
-Liwa Live gives an Al Dhafra artisan a space that stays open after the festival. A seller can turn phone photos of one product into an **interactive 3D shape with AI**, announce a live demonstration and reply to visitors who return through the digital souk. A seller dashboard connects booth discovery to code check-ins and enquiries so the team can test whether the map helps local businesses.
+At Liwa International Festival in Al Dhafra, a craft seller has a short window to reach visitors. Liwa Live lets the seller announce a demonstration, show how a product is made and keep taking questions after the festival. The visitor follows a live pin into a 3D tent, inspects the basket and saves the maker. Later, they can ask for a different size and receive a reply.
 
 **Team CyberSound · Tatweer Hackathon 2026 · Track 2 — Community**
 
-[Explore the festival](https://liwa-live.onrender.com/) · [Enter Tent 01](https://liwa-live.onrender.com/#tent-1) · [Open Sell](https://liwa-live.onrender.com/#sell) · [Browser tests](https://github.com/Abdulrahman-Drizi/liwa-live/actions/workflows/judge.yml?query=branch%3Afestival-walk) · [AI generation test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50269094076)
+[Open the MVP](https://liwa-live.onrender.com/) · [Try the basket in Tent 01](https://liwa-live.onrender.com/#tent-1) · [Seller studio](https://liwa-live.onrender.com/#sell) · [Tested source](https://github.com/Abdulrahman-Drizi/liwa-live/tree/a3673f1700cac18d519d326890e9f03c5e4e4c9d) · [Public deployment test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50296857432)
+
+> **Review the deployed version on [festival-walk](https://github.com/Abdulrahman-Drizi/liwa-live/tree/festival-walk).** GitHub opens the earlier code on main. The December 18 walkthrough tested release `a3673f1` in two independent browser sessions. For the full demo use the visitor link generated in Sell.
+
+## Changes since Milestone 3
+
+- Added a walkable village, a short introduction and booth details anchored to the selected label. The visitor can plan a route and switch between English and Arabic.
+- Added a printable booth code, a visitor passport and a seller dashboard that distinguishes self-reported visits from confirmed codes.
+- Opened the After Liwa souk with private questions and seller replies. A visitor can return to the same maker after a demonstration ends.
+- Added optional AI product reconstruction from multiple views. [A separate generation test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50269094076) used rendered basket views. The live walkthrough works without generating a model.
 
 ## Try it in two minutes
 
@@ -17,6 +26,37 @@ No sign-in or AI key required. Use two phones or one regular window and one priv
 3. **Visitor** — Tap the pin, follow the virtual route or choose **Explore booth**. Listen to the introduction, rotate the basket to find the handle attachments and save the maker.
 4. **At the tent** — The seller opens **Booth QR**. Scan with the visitor phone and confirm, or enter the displayed code under **Booth check-in**. Use the same browser to link earlier discovery to this check-in.
 5. **Back home** — Reopen the visitor link in that browser. Choose **Discover → After Liwa · Souk → Ask the seller**. Try “Can you make a smaller basket?” The seller opens **Sell → Seller impact** and replies. Tap **Refresh replies** on the visitor phone.
+
+## What the prototype demonstrates
+
+| Question | Evidence to inspect |
+| --- | --- |
+| Can a seller change what another visitor sees? | [Two-session browser test](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/tests/browser.cjs) starts a demonstration, checks the live pin and publishes a seller profile and a GLB. |
+| Can someone return and get an answer? | The same test sends a question from the souk and checks that the original visitor sees the seller’s reply. |
+| Can a seller tell a save from a check-in? | [Community tests](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/tests/test_community.py) cover duplicate and invalid codes, access to messages and seller-only actions. Browser tests use the check-in link. A physical camera scan remains to be tested. |
+| What changed after team review? | The opening map needed an explanation and the old bottom card separated details from the tent. We added the guide and moved the description under its label. The browser test checks the card position after panning. |
+
+## Evidence from real users
+
+<!-- Reserved for anonymised participant observations, changes and retest results. -->
+
+## What is distinctive about Liwa Live?
+
+[Map Your Show](https://www.mapyourshow.com/mys-professional) already connects exhibitor directories and floor plans. Our focus is the journey of an Al Dhafra maker. A live weaving pin, the visible construction of a basket, a code displayed at the tent and a later request for a custom size all belong to the same seller. The question for a pilot is whether someone who discovered a maker through the map actually returns to ask them for work.
+
+## Who would run it and what would it cost?
+
+**Proposed pilot:** one artisan, one tent and one festival coordinator. The coordinator checks the listing and tent location, prints the booth code and helps with setup. The maker updates the demonstration and answers questions. Visitors use a phone browser. The seller keeps a contact link available after the programme ends.
+
+**Demo budget:** the static site, API and database use Render’s free configuration. The template walkthrough needs no paid AI calls. A field pilot must budget for staff time, printing, connectivity, reliable database hosting, backups and any extra GPU usage. Before adding sellers, test weak connections, account recovery, moderation and message retention. No revenue or attendance uplift has been measured.
+
+### How to interpret the dashboard
+
+**Seller impact** counts distinct visitor browsers per action for Tent 01. Map selections, routes, booth and product opens, saves, self-reported visits, confirmed codes, demo enquiries, contact clicks and questions are separate. “Opened before check-in” requires an earlier booth open in the same browser. “From the souk” tracks where a question began, regardless of date.
+
+A shared code can travel. Browser counts can miss people or count one person twice. These signals cannot establish physical attendance, completed sales or increased income. The seller can answer individual questions. Keep the visitor link and browser storage to retrieve replies, and avoid personal information in the demo.
+
+**Proposed field test** — Partner with a local artisan. With consent, compare visitors using photos and an interactive view of the same basket. Ask where the handles attach and record accuracy, confidence, saves and enquiries. Compare code check-ins with observed visits and ask the artisan about follow-up enquiries a week later. Record confirmed purchases separately. No field results have been collected.
 
 ## What you can explore
 
@@ -43,19 +83,12 @@ A maker can show the side or back of a product that a single photo hides. **Sell
 
 The linked generation test used two rendered basket views. Testing real artisan phone photos is still part of the pilot. Route suggestions and introduction drafts use local rules.
 
-## Evidence and community impact
-
-**Seller impact** counts distinct visitor browsers per action for Tent 01. Map selections, routes, booth and product opens, saves, self-reported visits, confirmed codes, demo enquiries, contact clicks and questions are separate. “Opened before check-in” requires an earlier booth open in the same browser. “From the souk” tracks where a question began, regardless of date.
-
-A shared code can travel. Browser counts can miss people or count one person twice. These signals cannot establish physical attendance, completed sales or increased income. The seller can answer individual questions. Keep the visitor link and browser storage to retrieve replies, and avoid personal information in the demo.
-
-**Proposed field test** — Partner with a local artisan. With consent, compare visitors using photos and an interactive view of the same basket. Ask where the handles attach and record accuracy, confidence, saves and enquiries. Compare code check-ins with observed visits and ask the artisan about follow-up enquiries a week later. Record confirmed purchases separately. No field results have been collected.
-
 ## Run and deploy
 
-Use Python 3.11+ from the repository root.
+Use Python 3.11+ from the repository root on [festival-walk](https://github.com/Abdulrahman-Drizi/liwa-live/tree/festival-walk).
 
 ```sh
+git switch festival-walk
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
@@ -73,10 +106,10 @@ npm install --prefix /tmp/liwa-test playwright@1.56.1
 NODE_PATH=/tmp/liwa-test/node_modules node tests/browser.cjs
 ```
 
-- **Render** — Both services use `festival-walk`. Publish `site/` as the static site. For the API install `requirements.txt` and start `gunicorn server:app --threads 4`. See [render.yaml](render.yaml). Deploy the API before the site. A new host must update the API URL in [guide.mjs](site/guide.mjs) and allowed origin in [server.py](server.py).
+- **Render** — Both services use `festival-walk`. Publish `site/` as the static site. For the API install `requirements.txt` and start `gunicorn server:app --threads 4`. See [render.yaml](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/render.yaml). Deploy the API before the site. A new host must update the API URL in [guide.mjs](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/site/guide.mjs) and allowed origin in [server.py](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/server.py).
 - **Storage** — Set `DATABASE_URL` on the API to the internal PostgreSQL URL. Local development uses SQLite with optional `LIWA_DB` and `LIWA_PORT`. Workspaces, published profiles, events, messages and activity use server storage. Browser storage holds seller access, visitor identifiers, language and saved activity. Clearing storage can lose access. Demo access is browser-based without account recovery.
 - **Optional AI** — Set `HF_TOKEN` only in Render → liwa-live-community-api → Environment and redeploy the API. Keep secrets out of source and static files. The core walkthrough uses no generation quota.
-- **Verification** — [Judge journey](.github/workflows/judge.yml) runs API and browser checks. Select the production option to exercise the public site in isolated sessions. Ordinary journey tests check consent without submitting a generation job.
+- **Verification** — [Judge journey](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/.github/workflows/judge.yml) runs API and browser checks. Select the production option to exercise the public site in isolated sessions. Ordinary journey tests check consent without submitting a generation job.
 
 ## Sources and credits
 
