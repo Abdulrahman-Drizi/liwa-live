@@ -18,6 +18,7 @@ The festival is large. The last edition drew [more than 700,000 visitors, with 2
 - Added a printable booth code, a visitor passport and a seller dashboard that distinguishes self-reported visits from confirmed codes.
 - Opened the After Liwa souk with private questions and seller replies. A visitor can return to the same maker after a demonstration ends.
 - Added optional AI product reconstruction from multiple views. [A separate generation test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50269094076) used rendered basket views. The live walkthrough works without generating a model.
+- Acted on feedback from two students: a clearer live pin, a live banner on the booth page, save confirmations and a phone map hint. See [Evidence from real users](#evidence-from-real-users).
 - Merged the deployed branch into `main` and added [JUDGES.md](JUDGES.md), with a data flow diagram and a list of what is live and what is sample data.
 
 ## Try it in two minutes
@@ -41,7 +42,21 @@ No sign-in or AI key required. Use two phones or one regular window and one priv
 
 ## Evidence from real users
 
-No documented user tests yet. We have no participant notes, timings or sales to report. The automated tests above check the software, not whether people find it useful. The field test we propose is described under [How to interpret the dashboard](#how-to-interpret-the-dashboard).
+Two university students tried the app and sent written feedback. One studies at Al Ain University. This is a small, informal sample. We did not time tasks, and neither student has tried the version with the changes below.
+
+One student worked through the seller and visitor steps. The labels they quoted match the version that was live from 15 to 18 December. They rated live sync as the strongest feature: after they started a demonstration, the visitor link already showed Palm & Thread as live. The other student liked exploring booths in 3D and the way vendors can promote their own booth. Both said they would use it at the festival.
+
+| What confused them | Status |
+| --- | --- |
+| The live booth looked like every other booth on the map | **Changed 19 December.** The live pin is now red with a white border and a glow. |
+| The booth page did not say it was live | **Changed 19 December.** A red **Live now** banner sits above the booth name. |
+| The start button looked the same after tapping it | The 18 December release swapped it for a finish button. **Changed 19 December:** the status is now a red bar and the button says **Finish demonstration**. |
+| "Private draft" appeared on a booth visitors could already see | The 18 December release removed that label. **Changed 19 December:** the editor now says what visitors can see and what stays private until it is published. |
+| Saving a seller gave no confirmation, and the saved list was hard to find | **Changed 19 December.** A message confirms the save and says where the list is. |
+| The menu bar partly covered the enquiry box | Not present in the current version. On a 412-pixel-wide test screen, Confirm sits above the menu bar. |
+| Moving around was difficult on a phone | **Partly changed 19 December.** Map labels are larger and a hint explains drag, pinch and tap. Walking controls are unchanged. |
+
+No artisan or festival visitor has tested it yet, and no sales have been measured. The field test we propose is described under [How to interpret the dashboard](#how-to-interpret-the-dashboard).
 
 ## What is distinctive about Liwa Live?
 

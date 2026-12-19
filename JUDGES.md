@@ -93,7 +93,8 @@ Our work follows one maker, from a live demonstration to a question weeks later.
 | Festival layout, tents, sellers, programme and prices | **Illustrative.** They are not the real festival plan or real sellers. |
 | Basket and loom models | **Made for the demo.** |
 | Payments and orders | **Not built.** |
-| User tests | **No documented results.** The app states "Pilot participants: 0". |
+| User feedback | **Two university students, informal.** What confused them and what we changed is in the [README](README.md#evidence-from-real-users). They have not retested it. |
+| Pilot with an artisan | **Not started.** No sales measured. |
 
 ## Known limits
 
